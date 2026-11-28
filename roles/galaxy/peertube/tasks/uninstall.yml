@@ -76,6 +76,7 @@
               {{ peertube_container_network }}
           register: peertube_network_deletion_result
           changed_when: peertube_container_network in peertube_network_deletion_result.stdout
+          failed_when: peertube_network_deletion_result.rc != 0 and 'not found' not in peertube_network_deletion_result.stderr
 
 - name: Check existence of PeerTube config path
   ansible.builtin.stat:

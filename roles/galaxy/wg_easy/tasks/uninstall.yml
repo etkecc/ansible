@@ -42,6 +42,7 @@
               {{ wg_easy_container_network }}
           register: wg_easy_network_deletion_result
           changed_when: wg_easy_container_network in wg_easy_network_deletion_result.stdout
+          failed_when: wg_easy_network_deletion_result.rc != 0 and 'not found' not in wg_easy_network_deletion_result.stderr
 
     - name: Ensure WireGuard Easy path does not exist
       ansible.builtin.file:

@@ -75,6 +75,7 @@
               {{ radicale_container_network }}
           register: radicale_network_deletion_result
           changed_when: radicale_container_network in radicale_network_deletion_result.stdout
+          failed_when: radicale_network_deletion_result.rc != 0 and 'not found' not in radicale_network_deletion_result.stderr
 
 - name: Check existence of Radicale local data path
   ansible.builtin.stat:

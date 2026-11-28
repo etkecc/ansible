@@ -79,6 +79,7 @@
               {{ vaultwarden_container_network }}
           register: vaultwarden_network_deletion_result
           changed_when: vaultwarden_container_network in vaultwarden_network_deletion_result.stdout
+          failed_when: vaultwarden_network_deletion_result.rc != 0 and 'not found' not in vaultwarden_network_deletion_result.stderr
 
 - name: Check existence of Vaultwarden local data path
   ansible.builtin.stat:

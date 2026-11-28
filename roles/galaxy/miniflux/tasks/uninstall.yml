@@ -42,6 +42,7 @@
               {{ miniflux_container_network }}
           register: miniflux_network_deletion_result
           changed_when: miniflux_container_network in miniflux_network_deletion_result.stdout
+          failed_when: miniflux_network_deletion_result.rc != 0 and 'not found' not in miniflux_network_deletion_result.stderr
 
     - name: Ensure Miniflux path does not exist
       ansible.builtin.file:

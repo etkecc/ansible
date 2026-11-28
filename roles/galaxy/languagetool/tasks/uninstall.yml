@@ -42,6 +42,7 @@
               {{ languagetool_container_network }}
           register: languagetool_network_deletion_result
           changed_when: languagetool_container_network in languagetool_network_deletion_result.stdout
+          failed_when: languagetool_network_deletion_result.rc != 0 and 'not found' not in languagetool_network_deletion_result.stderr
 
     - name: Ensure LanguageTool path does not exist
       ansible.builtin.file:

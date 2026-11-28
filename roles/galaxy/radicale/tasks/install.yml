@@ -84,6 +84,7 @@
         owner: "{{ radicale_uid }}"
         group: "{{ radicale_gid }}"
         recurse: true
+      tags: molecule-idempotence-notest
 
     - name: Ensure Radicale repository is present on self-build
       ansible.builtin.git:

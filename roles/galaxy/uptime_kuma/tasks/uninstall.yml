@@ -42,6 +42,7 @@
               {{ uptime_kuma_container_network }}
           register: uptime_kuma_network_deletion_result
           changed_when: uptime_kuma_container_network in uptime_kuma_network_deletion_result.stdout
+          failed_when: uptime_kuma_network_deletion_result.rc != 0 and 'not found' not in uptime_kuma_network_deletion_result.stderr
 
     - name: Ensure Uptime Kuma path does not exist
       ansible.builtin.file:

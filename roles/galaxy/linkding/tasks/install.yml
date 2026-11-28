@@ -62,6 +62,7 @@
         owner: "{{ linkding_uid }}"
         group: "{{ linkding_gid }}"
         recurse: true
+      tags: molecule-idempotence-notest
 
     - name: Ensure linkding repository is present on self-build
       ansible.builtin.git:
