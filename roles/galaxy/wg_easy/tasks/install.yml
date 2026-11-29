@@ -53,7 +53,7 @@
     name: "{{ wg_easy_container_network }}"
     driver: bridge
     driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
-  register: wg_easy_network_creation_result
+  register: wg_easy_network_creation_result_ansible_module
 
 - name: Ensure WireGuard Easy container network is created via ansible.builtin.command
   when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -63,9 +63,9 @@
       {% if devture_systemd_docker_base_ipv6_enabled %}--ipv6{% endif %}
       {{ devture_systemd_docker_base_container_networks_driver_options_string }}
       {{ wg_easy_container_network }}
-  register: wg_easy_network_creation_result
-  changed_when: wg_easy_network_creation_result.rc == 0
-  failed_when: wg_easy_network_creation_result.rc != 0 and 'already exists' not in wg_easy_network_creation_result.stderr
+  register: wg_easy_network_creation_result_command
+  changed_when: wg_easy_network_creation_result_command.rc == 0
+  failed_when: wg_easy_network_creation_result_command.rc != 0 and 'already exists' not in wg_easy_network_creation_result_command.stderr
 
 - name: Ensure WireGuard Easy systemd service is present
   ansible.builtin.template:
@@ -79,7 +79,9 @@
     wg_easy_restart_necessary: >-
       {{
         wg_easy_support_files_result.changed | default(false)
-        or wg_easy_systemd_service_result.changed | default(false)
         or wg_easy_container_image_pull_result_ansible_module.changed | default(false)
         or wg_easy_container_image_pull_result_command.changed | default(false)
+        or wg_easy_network_creation_result_ansible_module.changed | default(false)
+        or wg_easy_network_creation_result_command.changed | default(false)
+        or wg_easy_systemd_service_result.changed | default(false)
       }}

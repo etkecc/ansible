@@ -17,7 +17,7 @@ grafana_base_path: "/{{ grafana_identifier }}"
 grafana_config_path: "{{ grafana_base_path }}/config"
 grafana_data_path: "{{ grafana_base_path }}/data"
 
-# renovate: datasource=docker depName=grafana/grafana-oss versioning=semver
+# renovate: datasource=docker depName=grafana/grafana versioning=semver
 grafana_version: 13.0.2
 
 grafana_uid: ""
@@ -33,7 +33,7 @@ grafana_hostname: ""
 # This value must either be `/` or not end with a slash (e.g. `/grafana`).
 grafana_path_prefix: /
 
-grafana_container_image: "{{ grafana_container_image_registry_prefix }}grafana/grafana-oss:{{ grafana_container_image_tag }}"
+grafana_container_image: "{{ grafana_container_image_registry_prefix }}grafana/grafana:{{ grafana_container_image_tag }}"
 grafana_container_image_tag: "{{ grafana_version }}"
 grafana_container_image_registry_prefix: "{{ grafana_container_image_registry_prefix_upstream }}"
 grafana_container_image_registry_prefix_upstream: "{{ grafana_container_image_registry_prefix_upstream_default }}"
@@ -345,7 +345,8 @@ grafana_environment_variables_additional_variables: ""
 # systemd service manager role (when conditional restart is enabled).
 #
 # This value is automatically computed during installation based on whether
-# any configuration files, the systemd service file, or the container image changed.
+# any configuration files, the systemd service file, or the container image changed,
+# or whether the running container was created from an older configuration or image.
 # The default of `false` means "no restart needed" — appropriate when the role's
 # installation tasks haven't run (e.g., due to --tags skipping them).
 grafana_restart_necessary: false

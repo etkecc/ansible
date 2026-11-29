@@ -23,6 +23,26 @@
         path: "{{ devture_systemd_docker_base_systemd_path }}/{{ exim_relay_identifier }}.service"
         state: absent
 
+    - name: Ensure exim-relay container network does not exist
+      when: exim_relay_container_network_deletion_enabled and exim_relay_container_network != 'host'
+      block:
+        - name: Ensure exim-relay container network does not exist via community.docker.docker_network
+          when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
+          community.docker.docker_network:
+            name: "{{ exim_relay_container_network }}"
+            state: absent
+          register: exim_relay_network_deletion_result_ansible_module
+
+        - name: Ensure exim-relay container network does not exist via ansible.builtin.command
+          when: devture_systemd_docker_base_container_network_creation_method == 'command'
+          ansible.builtin.command:
+            cmd: >-
+              {{ devture_systemd_docker_base_host_command_docker }} network rm
+              {{ exim_relay_container_network }}
+          register: exim_relay_network_deletion_result_command
+          changed_when: exim_relay_container_network in exim_relay_network_deletion_result_command.stdout
+          failed_when: exim_relay_network_deletion_result_command.rc != 0 and 'not found' not in exim_relay_network_deletion_result_command.stderr
+
     - name: Ensure exim-relay path does not exist
       ansible.builtin.file:
         path: "{{ exim_relay_base_path }}"
