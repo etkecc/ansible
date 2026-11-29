@@ -25,7 +25,7 @@
         state: absent
 
     - name: Ensure container-socket-proxy container network does not exist
-      when: container_socket_proxy_container_network_deletion_enabled
+      when: container_socket_proxy_container_network_deletion_enabled and container_socket_proxy_container_network != 'host'
       block:
         - name: Ensure container-socket-proxy container network does not exist via community.docker.docker_network
           when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
@@ -42,6 +42,7 @@
               {{ container_socket_proxy_container_network }}
           register: container_socket_proxy_network_deletion_result
           changed_when: container_socket_proxy_container_network in container_socket_proxy_network_deletion_result.stdout
+          failed_when: container_socket_proxy_network_deletion_result.rc != 0 and 'not found' not in container_socket_proxy_network_deletion_result.stderr
 
     - name: Ensure container-socket-proxy path does not exist
       ansible.builtin.file:

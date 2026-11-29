@@ -57,6 +57,7 @@
               {{ etherpad_container_network }}
           register: etherpad_network_deletion_result
           changed_when: etherpad_container_network in etherpad_network_deletion_result.stdout
+          failed_when: etherpad_network_deletion_result.rc != 0 and 'not found' not in etherpad_network_deletion_result.stderr
 
     - name: Ensure Etherpad local data path does not exist if empty
       ansible.builtin.command:

@@ -42,6 +42,7 @@
               {{ ddclient_container_network }}
           register: ddclient_network_deletion_result
           changed_when: ddclient_container_network in ddclient_network_deletion_result.stdout
+          failed_when: ddclient_network_deletion_result.rc != 0 and 'not found' not in ddclient_network_deletion_result.stderr
 
     - name: Ensure ddclient path does not exist
       ansible.builtin.file:
