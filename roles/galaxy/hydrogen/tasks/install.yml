@@ -78,12 +78,27 @@
 - name: Run if self-building of Hydrogen container image is enabled
   when: "hydrogen_container_image_self_build | bool"
   block:
+    # A checkout owned by a different user (a uid change, an earlier clone by another user, etc.) would make the git task below fail on ownership or permissions.
+    - name: Ensure Hydrogen repository ownership is correct on self-build
+      ansible.builtin.file:
+        path: "{{ hydrogen_container_image_self_build_src_files_path }}"
+        state: directory
+        owner: "{{ hydrogen_uid }}"
+        group: "{{ hydrogen_gid }}"
+        recurse: true
+      tags: molecule-idempotence-notest
+
     - name: Ensure Hydrogen repository is present on self-build
       ansible.builtin.git:
         repo: "{{ hydrogen_container_image_self_build_repo }}"
         version: "{{ hydrogen_container_image_self_build_repo_version }}"
         dest: "{{ hydrogen_container_image_self_build_src_files_path }}"
         force: "yes"
+      # Keep this even though the task above normalizes ownership. Git may still see an ownership mismatch when Ansible becomes an unprivileged user.
+      environment:
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: safe.directory
+        GIT_CONFIG_VALUE_0: "{{ hydrogen_container_image_self_build_src_files_path }}"
       register: hydrogen_git_pull_results
 
     - name: Ensure Hydrogen container image is built
@@ -95,26 +110,29 @@
         rebuild: "{{ 'always' if hydrogen_git_pull_results.changed | bool else 'never' }}"
       register: hydrogen_container_image_build_result
 
-- name: Ensure Hydrogen container network is created via community.docker.docker_network
-  when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
-  community.docker.docker_network:
-    enable_ipv6: "{{ devture_systemd_docker_base_ipv6_enabled }}"
-    name: "{{ hydrogen_container_network }}"
-    driver: bridge
-    driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
-  register: hydrogen_network_creation_result
+- name: Run if 'host' network is not specified to be used
+  when: hydrogen_container_network != 'host'
+  block:
+    - name: Ensure Hydrogen container network is created via community.docker.docker_network
+      when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
+      community.docker.docker_network:
+        enable_ipv6: "{{ devture_systemd_docker_base_ipv6_enabled }}"
+        name: "{{ hydrogen_container_network }}"
+        driver: bridge
+        driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
+      register: hydrogen_network_creation_result_ansible_module
 
-- name: Ensure Hydrogen container network is created via ansible.builtin.command
-  when: devture_systemd_docker_base_container_network_creation_method == 'command'
-  ansible.builtin.command:
-    cmd: >-
-      {{ devture_systemd_docker_base_host_command_docker }} network create
-      {% if devture_systemd_docker_base_ipv6_enabled %}--ipv6{% endif %}
-      {{ devture_systemd_docker_base_container_networks_driver_options_string }}
-      {{ hydrogen_container_network }}
-  register: hydrogen_network_creation_result
-  changed_when: hydrogen_network_creation_result.rc == 0
-  failed_when: hydrogen_network_creation_result.rc != 0 and 'already exists' not in hydrogen_network_creation_result.stderr
+    - name: Ensure Hydrogen container network is created via ansible.builtin.command
+      when: devture_systemd_docker_base_container_network_creation_method == 'command'
+      ansible.builtin.command:
+        cmd: >-
+          {{ devture_systemd_docker_base_host_command_docker }} network create
+          {% if devture_systemd_docker_base_ipv6_enabled %}--ipv6{% endif %}
+          {{ devture_systemd_docker_base_container_networks_driver_options_string }}
+          {{ hydrogen_container_network }}
+      register: hydrogen_network_creation_result_command
+      changed_when: hydrogen_network_creation_result_command.rc == 0
+      failed_when: hydrogen_network_creation_result_command.rc != 0 and 'already exists' not in hydrogen_network_creation_result_command.stderr
 
 - name: Ensure Hydrogen systemd service is present
   ansible.builtin.template:
@@ -123,6 +141,9 @@
     mode: "0644"
   register: hydrogen_systemd_service_result
 
+- name: Determine whether Hydrogen container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Hydrogen needs a restart
   ansible.builtin.set_fact:
     hydrogen_restart_necessary: >-
@@ -130,8 +151,11 @@
         hydrogen_support_files_result.changed | default(false)
         or hydrogen_nginx_config_file_result.changed | default(false)
         or hydrogen_config_file_result.changed | default(false)
-        or hydrogen_systemd_service_result.changed | default(false)
         or hydrogen_container_image_pull_result_ansible_module.changed | default(false)
         or hydrogen_container_image_pull_result_command.changed | default(false)
         or hydrogen_container_image_build_result.changed | default(false)
+        or hydrogen_network_creation_result_ansible_module.changed | default(false)
+        or hydrogen_network_creation_result_command.changed | default(false)
+        or hydrogen_systemd_service_result.changed | default(false)
+        or hydrogen_container_stale | bool
       }}
