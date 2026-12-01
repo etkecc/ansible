@@ -56,14 +56,14 @@
       failed_when: false
 
     - name: Ensure ntfy container network does not exist
-      when: ntfy_container_network_deletion_enabled
+      when: ntfy_container_network_deletion_enabled and ntfy_container_network != 'host'
       block:
         - name: Ensure ntfy container network does not exist via community.docker.docker_network
           when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
           community.docker.docker_network:
             name: "{{ ntfy_container_network }}"
             state: absent
-          register: ntfy_network_deletion_result
+          register: ntfy_network_deletion_result_ansible_module
 
         - name: Ensure ntfy container network does not exist via ansible.builtin.command
           when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -71,8 +71,9 @@
             cmd: >-
               {{ devture_systemd_docker_base_host_command_docker }} network rm
               {{ ntfy_container_network }}
-          register: ntfy_network_deletion_result
-          changed_when: ntfy_container_network in ntfy_network_deletion_result.stdout
+          register: ntfy_network_deletion_result_command
+          changed_when: ntfy_container_network in ntfy_network_deletion_result_command.stdout
+          failed_when: ntfy_network_deletion_result_command.rc != 0 and 'not found' not in ntfy_network_deletion_result_command.stderr
 
 - name: Check existence of ntfy local data path
   ansible.builtin.stat:

@@ -59,6 +59,7 @@
       loop:
         - "{{ cinny_base_path }}/env"
         - "{{ cinny_base_path }}/labels"
+        - "{{ cinny_config_path }}/nginx.conf"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ cinny_identifier }}.service"
 
 - name: Determine whether Cinny container is stale
