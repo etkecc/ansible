@@ -29,14 +29,14 @@
         state: absent
 
     - name: Ensure Postgres container network does not exist
-      when: postgres_container_network_deletion_enabled
+      when: postgres_container_network_deletion_enabled and postgres_container_network != 'host'
       block:
         - name: Ensure Postgres container network does not exist via community.docker.docker_network
           when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
           community.docker.docker_network:
             name: "{{ postgres_container_network }}"
             state: absent
-          register: postgres_network_deletion_result
+          register: postgres_network_deletion_result_ansible_module
 
         - name: Ensure Postgres container network does not exist via ansible.builtin.command
           when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -44,8 +44,9 @@
             cmd: >-
               {{ devture_systemd_docker_base_host_command_docker }} network rm
               {{ postgres_container_network }}
-          register: postgres_network_deletion_result
-          changed_when: postgres_container_network in postgres_network_deletion_result.stdout
+          register: postgres_network_deletion_result_command
+          changed_when: postgres_container_network in postgres_network_deletion_result_command.stdout
+          failed_when: postgres_network_deletion_result_command.rc != 0 and 'not found' not in postgres_network_deletion_result_command.stderr
 
 - name: Check existence of Postgres local data path
   ansible.builtin.stat:

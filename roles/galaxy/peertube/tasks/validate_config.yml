@@ -57,6 +57,13 @@
     - { "name": "peertube_config_admin_email", when: true }
     - { "name": "peertube_config_root_user_initial_password", when: true }
 
+- name: Fail if PeerTube architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ peertube_architecture }}`) which is not currently supported.
+      This PeerTube role also does not support self-building yet, so it's not possible to make use of it.
+  when: "peertube_architecture not in ['amd64', 'arm64']"
+
 - name: Fail if required PeerTube Object Storage settings not defined
   ansible.builtin.fail:
     msg: >-
