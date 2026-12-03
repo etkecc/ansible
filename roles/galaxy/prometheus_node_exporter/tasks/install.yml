@@ -55,7 +55,7 @@
         name: "{{ prometheus_node_exporter_container_network }}"
         driver: bridge
         driver_options: "{{ devture_systemd_docker_base_container_networks_driver_options }}"
-      register: prometheus_node_exporter_network_creation_result
+      register: prometheus_node_exporter_network_creation_result_ansible_module
 
     - name: Ensure Prometheus node exporter container network is created via ansible.builtin.command
       when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -65,9 +65,9 @@
           {% if devture_systemd_docker_base_ipv6_enabled %}--ipv6{% endif %}
           {{ devture_systemd_docker_base_container_networks_driver_options_string }}
           {{ prometheus_node_exporter_container_network }}
-      register: prometheus_node_exporter_network_creation_result
-      changed_when: prometheus_node_exporter_network_creation_result.rc == 0
-      failed_when: prometheus_node_exporter_network_creation_result.rc != 0 and 'already exists' not in prometheus_node_exporter_network_creation_result.stderr
+      register: prometheus_node_exporter_network_creation_result_command
+      changed_when: prometheus_node_exporter_network_creation_result_command.rc == 0
+      failed_when: prometheus_node_exporter_network_creation_result_command.rc != 0 and 'already exists' not in prometheus_node_exporter_network_creation_result_command.stderr
 
 - name: Ensure Prometheus node exporter systemd service is present
   ansible.builtin.template:
@@ -76,12 +76,18 @@
     mode: "0644"
   register: prometheus_node_exporter_systemd_service_result
 
+- name: Determine whether Prometheus node exporter container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Prometheus node exporter needs a restart
   ansible.builtin.set_fact:
     prometheus_node_exporter_restart_necessary: >-
       {{
         prometheus_node_exporter_support_files_result.changed | default(false)
-        or prometheus_node_exporter_systemd_service_result.changed | default(false)
         or prometheus_node_exporter_container_image_pull_result_ansible_module.changed | default(false)
         or prometheus_node_exporter_container_image_pull_result_command.changed | default(false)
+        or prometheus_node_exporter_network_creation_result_ansible_module.changed | default(false)
+        or prometheus_node_exporter_network_creation_result_command.changed | default(false)
+        or prometheus_node_exporter_systemd_service_result.changed | default(false)
+        or prometheus_node_exporter_container_stale | bool
       }}

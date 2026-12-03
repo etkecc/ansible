@@ -53,6 +53,10 @@ Tests a standard Radicale installation.
 
 Tests a standard Radicale installation with self-building the container image.
 
+### `default-stale-container`
+
+Tests that Radicale is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ## Running
 
 By default it is configured to run the scenarios on Ubuntu 26.04.

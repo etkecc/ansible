@@ -58,14 +58,14 @@
       failed_when: false
 
     - name: Ensure Valkey container network does not exist
-      when: valkey_container_network_deletion_enabled
+      when: valkey_container_network_deletion_enabled and valkey_container_network != 'host'
       block:
         - name: Ensure Valkey container network does not exist via community.docker.docker_network
           when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
           community.docker.docker_network:
             name: "{{ valkey_container_network }}"
             state: absent
-          register: valkey_network_deletion_result
+          register: valkey_network_deletion_result_ansible_module
 
         - name: Ensure Valkey container network does not exist via ansible.builtin.command
           when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -73,8 +73,9 @@
             cmd: >-
               {{ devture_systemd_docker_base_host_command_docker }} network rm
               {{ valkey_container_network }}
-          register: valkey_network_deletion_result
-          changed_when: valkey_container_network in valkey_network_deletion_result.stdout
+          register: valkey_network_deletion_result_command
+          changed_when: valkey_container_network in valkey_network_deletion_result_command.stdout
+          failed_when: valkey_network_deletion_result_command.rc != 0 and 'not found' not in valkey_network_deletion_result_command.stderr
 
 - name: Check existence of Valkey local data path
   ansible.builtin.stat:

@@ -147,6 +147,9 @@
     mode: "0644"
   register: radicale_systemd_service_result
 
+- name: Determine whether Radicale container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Radicale needs a restart
   ansible.builtin.set_fact:
     radicale_restart_necessary: >-
@@ -159,4 +162,5 @@
         or radicale_network_creation_result_ansible_module.changed | default(false)
         or radicale_network_creation_result_command.changed | default(false)
         or radicale_systemd_service_result.changed | default(false)
+        or radicale_container_stale | bool
       }}
