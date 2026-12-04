@@ -56,6 +56,10 @@ Etherpad's HTTP API is unreachable with the shipped default (`authenticationMeth
 
 Tests a standard Etherpad installation, storing pads in SQLite.
 
+### `default-stale-container`
+
+Tests that Etherpad is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ### `mariadb`
 
 Tests a standard Etherpad installation with the MariaDB database, reached over a UNIX socket.
