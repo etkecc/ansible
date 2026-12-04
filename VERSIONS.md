@@ -23,7 +23,7 @@
 * Hookshot Bridge: 7.6.2
 * Hydrogen: v0.5.1
 * Image: 1.4.5-2.2.0
-* Jitsi: stable-11509
+* Jitsi: stable-11509-2
 * Jitsi LDAP: 3
 * Jitsi User Verification: 19b69e543cdb99b16a939eeed921d7ed1da57d44
 * Ketesa: v1.5.2

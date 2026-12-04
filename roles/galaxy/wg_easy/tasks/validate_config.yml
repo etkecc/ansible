@@ -46,6 +46,12 @@
     - wg_easy_gid
     - wg_easy_environment_variables_additional_variable_host
 
+- name: Fail if WireGuard Easy architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ wg_easy_architecture }}`) which is not currently supported.
+  when: "wg_easy_architecture not in ['amd64', 'arm64']"
+
 - name: Run if Traefik is enabled
   when: wg_easy_container_labels_traefik_enabled | bool
   block:

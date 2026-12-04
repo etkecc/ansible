@@ -43,13 +43,17 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there is one testing scenario available.
+Currently these testing scenarios are available:
 
 ### `default`
 
 Tests a standard Container Socket Proxy installation.
 
 The proxy's port is published onto the test host, so that both halves of what the role promises can be probed over it: the APIs it enables answer with real Docker data, and the ones it leaves disabled — along with every write, whatever the path — are refused with a 403.
+
+### `default-stale-container`
+
+Tests that Container Socket Proxy is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ## Running
 

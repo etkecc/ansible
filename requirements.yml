@@ -11,7 +11,7 @@
   version: v0.22.3-7
   name: gotosocial
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-languagetool.git
-  version: v6.8-9
+  version: v6.8-10
   name: languagetool
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-linkding.git
   version: v1.47.0-12
@@ -41,5 +41,5 @@
   version: v1.37.5-7
   name: vaultwarden
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-wg-easy.git
-  version: v15.5.0-4
+  version: v15.5.0-8
   name: wg_easy

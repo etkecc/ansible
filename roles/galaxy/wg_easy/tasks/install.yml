@@ -26,25 +26,63 @@
     - labels
   register: wg_easy_support_files_result
 
-- name: Ensure WireGuard Easy container image is pulled via community.docker.docker_image_pull
-  when: devture_systemd_docker_base_container_image_pull_method == 'ansible-module'
-  community.docker.docker_image_pull:
-    name: "{{ wg_easy_container_image }}"
-    pull: always
-  register: wg_easy_container_image_pull_result_ansible_module
-  retries: "{{ devture_playbook_help_container_retries_count }}"
-  delay: "{{ devture_playbook_help_container_retries_delay }}"
-  until: wg_easy_container_image_pull_result_ansible_module is not failed
+- name: Run if self-building of WireGuard Easy container image is not enabled
+  when: "not wg_easy_container_image_self_build | bool"
+  block:
+    - name: Ensure WireGuard Easy container image is pulled via community.docker.docker_image_pull
+      when: devture_systemd_docker_base_container_image_pull_method == 'ansible-module'
+      community.docker.docker_image_pull:
+        name: "{{ wg_easy_container_image }}"
+        pull: always
+      register: wg_easy_container_image_pull_result_ansible_module
+      retries: "{{ devture_playbook_help_container_retries_count }}"
+      delay: "{{ devture_playbook_help_container_retries_delay }}"
+      until: wg_easy_container_image_pull_result_ansible_module is not failed
 
-- name: Ensure WireGuard Easy container image is pulled via ansible.builtin.command
-  when: devture_systemd_docker_base_container_image_pull_method == 'command'
-  ansible.builtin.command:
-    cmd: "{{ devture_systemd_docker_base_host_command_docker }} pull {{ wg_easy_container_image }}"
-  register: wg_easy_container_image_pull_result_command
-  retries: "{{ devture_playbook_help_container_retries_count }}"
-  delay: "{{ devture_playbook_help_container_retries_delay }}"
-  until: wg_easy_container_image_pull_result_command is not failed
-  changed_when: "'Downloaded newer image' in wg_easy_container_image_pull_result_command.stdout"
+    - name: Ensure WireGuard Easy container image is pulled via ansible.builtin.command
+      when: devture_systemd_docker_base_container_image_pull_method == 'command'
+      ansible.builtin.command:
+        cmd: "{{ devture_systemd_docker_base_host_command_docker }} pull {{ wg_easy_container_image }}"
+      register: wg_easy_container_image_pull_result_command
+      retries: "{{ devture_playbook_help_container_retries_count }}"
+      delay: "{{ devture_playbook_help_container_retries_delay }}"
+      until: wg_easy_container_image_pull_result_command is not failed
+      changed_when: "'Downloaded newer image' in wg_easy_container_image_pull_result_command.stdout"
+
+- name: Run if self-building of WireGuard Easy container image is enabled
+  when: "wg_easy_container_image_self_build | bool"
+  block:
+    # A checkout owned by a different user (a uid change, an earlier clone by another user, etc.) would make the git task below fail on ownership or permissions.
+    - name: Ensure WireGuard Easy repository ownership is correct on self-build
+      ansible.builtin.file:
+        path: "{{ wg_easy_container_image_self_build_src_files_path }}"
+        state: directory
+        owner: "{{ wg_easy_uid }}"
+        group: "{{ wg_easy_gid }}"
+        recurse: true
+      tags: molecule-idempotence-notest
+
+    - name: Ensure WireGuard Easy repository is present on self-build
+      ansible.builtin.git:
+        repo: "{{ wg_easy_container_image_self_build_repo }}"
+        version: "{{ wg_easy_container_image_self_build_repo_version }}"
+        dest: "{{ wg_easy_container_image_self_build_src_files_path }}"
+        force: "yes"
+      # Keep this even though the task above normalizes ownership. Git may still see an ownership mismatch when Ansible becomes an unprivileged user.
+      environment:
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: safe.directory
+        GIT_CONFIG_VALUE_0: "{{ wg_easy_container_image_self_build_src_files_path }}"
+      register: wg_easy_git_pull_results
+
+    - name: Ensure WireGuard Easy container image is built
+      community.docker.docker_image_build:
+        name: "{{ wg_easy_container_image_self_build_name }}"
+        dockerfile: Dockerfile
+        path: "{{ wg_easy_container_image_self_build_src_files_path }}"
+        pull: true
+        rebuild: "{{ 'always' if wg_easy_git_pull_results.changed | bool else 'never' }}"
+      register: wg_easy_container_image_build_result
 
 - name: Ensure WireGuard Easy container network is created via community.docker.docker_network
   when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
@@ -74,6 +112,9 @@
     mode: "0644"
   register: wg_easy_systemd_service_result
 
+- name: Determine whether WireGuard Easy container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether WireGuard Easy needs a restart
   ansible.builtin.set_fact:
     wg_easy_restart_necessary: >-
@@ -81,7 +122,9 @@
         wg_easy_support_files_result.changed | default(false)
         or wg_easy_container_image_pull_result_ansible_module.changed | default(false)
         or wg_easy_container_image_pull_result_command.changed | default(false)
+        or wg_easy_container_image_build_result.changed | default(false)
         or wg_easy_network_creation_result_ansible_module.changed | default(false)
         or wg_easy_network_creation_result_command.changed | default(false)
         or wg_easy_systemd_service_result.changed | default(false)
+        or wg_easy_container_stale | bool
       }}

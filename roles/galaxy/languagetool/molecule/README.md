@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there is one testing scenario available.
+Currently these testing scenarios are available:
 
 ### `default`
 
@@ -54,6 +54,10 @@ Tests a standard LanguageTool installation, and then verifies that the installed
 - checking `This are a test.` through `/v2/check` reports the expected `THIS_NNS` grammar match and suggests `These`, while checking a correct sentence reports no matches at all
 - the version the running server reports matches the one pinned in `defaults/main.yml`
 - the Java heap settings the role is given reach both the container's environment and the command line of the JVM that serves those requests
+
+### `default-stale-container`
+
+Tests that LanguageTool is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ## Running
 

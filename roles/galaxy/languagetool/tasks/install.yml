@@ -84,6 +84,9 @@
     mode: "0644"
   register: languagetool_systemd_service_result
 
+- name: Determine whether LanguageTool container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether LanguageTool needs a restart
   ansible.builtin.set_fact:
     languagetool_restart_necessary: >-
@@ -95,4 +98,5 @@
         or languagetool_network_creation_result_ansible_module.changed | default(false)
         or languagetool_network_creation_result_command.changed | default(false)
         or languagetool_systemd_service_result.changed | default(false)
+        or languagetool_container_stale | bool
       }}

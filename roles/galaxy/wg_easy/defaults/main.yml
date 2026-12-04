@@ -19,6 +19,8 @@ wg_easy_data_path: "{{ wg_easy_base_path }}/data"
 # renovate: datasource=docker depName=ghcr.io/wg-easy/wg-easy versioning=semver
 wg_easy_version: 15.5.0
 
+wg_easy_architecture: amd64
+
 wg_easy_uid: ""
 wg_easy_gid: ""
 
@@ -37,6 +39,12 @@ wg_easy_container_image_registry_prefix: "{{ wg_easy_container_image_registry_pr
 wg_easy_container_image_registry_prefix_upstream: "{{ wg_easy_container_image_registry_prefix_upstream_default }}"
 wg_easy_container_image_registry_prefix_upstream_default: ghcr.io/
 wg_easy_container_image_tag: "{{ wg_easy_version }}"
+
+wg_easy_container_image_self_build: false
+wg_easy_container_image_self_build_name: "wg-easy/wg-easy:{{ wg_easy_container_image_self_build_repo_version }}"
+wg_easy_container_image_self_build_repo: "https://github.com/wg-easy/wg-easy.git"
+wg_easy_container_image_self_build_repo_version: "{{ 'v' + wg_easy_version if wg_easy_version != 'latest' else 'main' }}"
+wg_easy_container_image_self_build_src_files_path: "{{ wg_easy_base_path }}/docker-src"
 
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 wg_easy_container_network: "{{ wg_easy_identifier }}"
@@ -395,7 +403,8 @@ wg_easy_environment_variables_additional_variables: ""
 # systemd service manager role (when conditional restart is enabled).
 #
 # This value is automatically computed during installation based on whether
-# any configuration files, the systemd service file, or the container image changed.
+# any configuration files, the systemd service file, or the container image changed,
+# or whether the running container was created from an older configuration or image.
 # The default of `false` means "no restart needed" — appropriate when the role's
 # installation tasks haven't run (e.g., due to --tags skipping them).
 wg_easy_restart_necessary: false
