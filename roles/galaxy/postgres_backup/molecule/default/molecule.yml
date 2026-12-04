@@ -77,7 +77,6 @@ provisioner:
         # play - role defaults are out of scope there, and these two are
         # derived from other variables rather than being literals themselves.
         postgres_backup_base_path: /postgres-backup
-        postgres_backup_config_path: /postgres-backup/config
         postgres_backup_data_path: /postgres-backup/data
 
         # Deliberately different from both the role defaults and the container

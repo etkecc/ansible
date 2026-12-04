@@ -21,7 +21,7 @@ sable_base_path: "/{{ sable_identifier }}"
 sable_config_path: "{{ sable_base_path }}/config"
 
 # renovate: datasource=docker depName=git.sable.moe/sableclient/sable-next versioning=semver
-sable_version: 26.11.4
+sable_version: 26.12.1
 
 sable_uid: ""
 sable_gid: ""
@@ -310,7 +310,8 @@ sable_self_check_validate_certificates: true
 # systemd service manager role (when conditional restart is enabled).
 #
 # This value is automatically computed during installation based on whether
-# any configuration files, the systemd service file, or the container image changed.
+# any configuration files, the systemd service file, or the container image changed,
+# or whether the running container was created from an older configuration or image.
 # The default of `false` means "no restart needed" — appropriate when the role's
 # installation tasks haven't run (e.g., due to --tags skipping them).
 sable_restart_necessary: false

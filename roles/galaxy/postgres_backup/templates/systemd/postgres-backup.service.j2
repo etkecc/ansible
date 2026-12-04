@@ -28,7 +28,7 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       --cap-drop=ALL \
       --read-only \
       --network={{ postgres_backup_container_network }} \
-      --env-file={{ postgres_backup_config_path }}/env \
+      --env-file={{ postgres_backup_base_path }}/env \
       --mount type=bind,src={{ postgres_backup_data_path }},dst=/backups \
       {% for arg in postgres_backup_container_extra_arguments %}
       {{ arg }} \

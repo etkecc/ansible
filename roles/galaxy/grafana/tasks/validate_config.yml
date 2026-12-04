@@ -27,6 +27,14 @@
     - { "old": "grafana_http_header_content_permission_policy", "new": "grafana_http_header_permissions_policy" }
     - { "old": "grafana_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
 
+- name: (Deprecation) Reject the renamed Grafana plugins marketplace environment variable prefix
+  ansible.builtin.fail:
+    msg: >-
+      Grafana 13.3 renamed the [marketplace] configuration section to [plugins_marketplace].
+      Rename GF_MARKETPLACE_* variables in grafana_environment_variables_additional_variables
+      to GF_PLUGINS_MARKETPLACE_*.
+  when: "grafana_environment_variables_additional_variables is search('(?m)^\\s*GF_MARKETPLACE_')"
+
 - name: Fail if required Grafana settings not defined
   ansible.builtin.fail:
     msg: >-

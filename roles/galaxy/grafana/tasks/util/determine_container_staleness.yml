@@ -59,6 +59,15 @@
       loop:
         - "{{ grafana_base_path }}/env"
         - "{{ grafana_base_path }}/labels"
+        - "{{ grafana_config_path }}/grafana.ini"
+        - "{{ grafana_config_path }}/provisioning/datasources/default.yaml"
+        - "{{ grafana_config_path }}/provisioning/dashboards/default.yaml"
+        - "{{ grafana_config_path }}/provisioning/alerting/alerts.yaml"
+        - "{{ grafana_config_path }}/provisioning/alerting/contact_points.yaml"
+        - "{{ grafana_config_path }}/provisioning/alerting/mute_timings.yaml"
+        - "{{ grafana_config_path }}/provisioning/alerting/notification_policies.yaml"
+        - "{{ grafana_config_path }}/provisioning/alerting/notification_template_groups.yaml"
+        - "{{ grafana_config_path }}/provisioning/plugins/default.yaml"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ grafana_identifier }}.service"
 
 - name: Determine whether Grafana container is stale

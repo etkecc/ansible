@@ -6,7 +6,7 @@
 
 ### Component Updates
 
-* [Miniflux](https://github.com/miniflux/v2): [2.3.5](https://github.com/miniflux/v2/releases/tag/2.3.5) ⇾ [2.3.6](https://github.com/miniflux/v2/releases/tag/2.3.6)
-* [Ntfy](https://github.com/binwiederhier/ntfy): [v2.38.2](https://github.com/binwiederhier/ntfy/releases/tag/v2.38.2) ⇾ [v2.38.3](https://github.com/binwiederhier/ntfy/releases/tag/v2.38.3)
-* [Uptime Kuma](https://github.com/louislam/uptime-kuma): [2.5.12](https://github.com/louislam/uptime-kuma/releases/tag/2.5.12) ⇾ [2.5.13](https://github.com/louislam/uptime-kuma/releases/tag/2.5.13)
-* [Valkey](https://github.com/valkey-io/valkey): [9.2.0](https://github.com/valkey-io/valkey/releases/tag/9.2.0) ⇾ [9.2.1](https://github.com/valkey-io/valkey/releases/tag/9.2.1)
+* [Baibot](https://github.com/etkecc/baibot): [v2026.11.25.0](https://github.com/etkecc/baibot/releases/tag/v2026.11.25.0) ⇾ [v2026.12.01.0](https://github.com/etkecc/baibot/releases/tag/v2026.12.01.0)
+* [Exim Relay](https://github.com/devture/exim-relay): [4.99.5-r0-4](https://github.com/devture/exim-relay/releases/tag/4.99.5-r0-4) ⇾ [4.100.2-r0-0](https://github.com/devture/exim-relay/releases/tag/4.100.2-r0-0)
+* [Grafana](https://github.com/grafana/grafana): [13.0.2](https://github.com/grafana/grafana/releases/tag/v13.0.2) ⇾ [13.3.2](https://github.com/grafana/grafana/releases/tag/v13.3.2)
+* [Sable](https://git.sable.moe/SableClient/sable-next): 26.11.4 ⇾ 26.12.1

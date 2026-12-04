@@ -33,7 +33,7 @@
       register: gotosocial_original_container_id
       changed_when: false
 
-    - name: Change the GoToSocial database password
+    - name: Change the GoToSocial configuration
       ansible.builtin.set_fact:
         gotosocial_database_password: my_changed_database_password
 

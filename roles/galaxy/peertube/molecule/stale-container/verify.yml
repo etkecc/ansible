@@ -27,7 +27,7 @@
       register: peertube_original_container_id
       changed_when: false
 
-    - name: Change the PeerTube database password
+    - name: Change the PeerTube configuration
       ansible.builtin.set_fact:
         peertube_database_password: my_changed_database_password
 

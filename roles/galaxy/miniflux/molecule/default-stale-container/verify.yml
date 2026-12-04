@@ -46,7 +46,7 @@
           register: miniflux_original_container_id
           changed_when: false
 
-        - name: Change the Miniflux database password
+        - name: Change the Miniflux configuration
           ansible.builtin.set_fact:
             miniflux_database_password: my_changed_database_password
 

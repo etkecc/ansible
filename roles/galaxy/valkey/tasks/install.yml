@@ -137,6 +137,9 @@
     mode: "0644"
   register: valkey_systemd_service_result
 
+- name: Determine whether Valkey container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Valkey needs a restart
   ansible.builtin.set_fact:
     valkey_restart_necessary: >-
@@ -149,4 +152,5 @@
         or valkey_network_creation_result_ansible_module.changed | default(false)
         or valkey_network_creation_result_command.changed | default(false)
         or valkey_systemd_service_result.changed | default(false)
+        or valkey_container_stale | bool
       }}

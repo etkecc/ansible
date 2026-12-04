@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there is one testing scenario available.
+Currently these testing scenarios are available:
 
 ### `default`
 
@@ -54,6 +54,10 @@ Uptime Kuma answers `200` with the same single-page-application shell on every p
 The role seeds a SQLite `db-config.json` into the data directory, so a fresh 2.x installation opens on the setup wizard instead of diverting into its database-selection page; the probe reaching Socket.IO at all depends on that file. The probe also adds a ping monitor and waits for its first heartbeat, which only reports up while the container keeps the `NET_RAW` capability the systemd unit grants it.
 
 The scenario also sets the timezone, an additional environment variable and container labels to values that are not the role defaults, so that the assertions fail if `templates/env.j2` or `templates/labels.j2` stop reaching the container.
+
+### `default-stale-container`
+
+Tests that Uptime Kuma is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ## Running
 

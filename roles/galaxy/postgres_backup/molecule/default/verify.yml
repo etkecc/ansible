@@ -83,7 +83,7 @@
         - name: Assert the postgres-backup-local systemd unit is wired to the configured paths
           ansible.builtin.assert:
             that:
-              - postgres_backup_unit_lines | select('search', '--env-file=' ~ postgres_backup_config_path ~ '/env') | list | length > 0
+              - postgres_backup_unit_lines | select('search', '--env-file=' ~ postgres_backup_base_path ~ '/env') | list | length > 0
               - postgres_backup_unit_lines | select('search', '--mount type=bind,src=' ~ postgres_backup_data_path ~ ',dst=/backups') | list | length > 0
               - postgres_backup_unit_lines | select('search', '-p 127.0.0.1:' ~ postgres_backup_molecule_healthcheck_bind_port ~ ':' ~ postgres_backup_defaults.postgres_backup_healthcheck_port) | list | length > 0
             fail_msg: "postgres-backup.service is not wired as configured: {{ postgres_backup_unit_lines | join('\n') }}"
@@ -224,7 +224,7 @@
 
         - name: Read the postgres-backup-local environment file
           ansible.builtin.slurp:
-            src: "{{ postgres_backup_config_path }}/env"
+            src: "{{ postgres_backup_base_path }}/env"
           register: postgres_backup_env_file
 
         - name: Parse the postgres-backup-local environment file

@@ -1,6 +1,6 @@
 * Alpine: edge
 * Authentication Service: 1.30.0
-* Baibot: v2026.11.25.0
+* Baibot: v2026.12.01.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
 * Cinny: v4.12.8
@@ -10,14 +10,14 @@
 * Draupnir: v3.2.0
 * Element: v1.12.36
 * Etherpad: 3.3.22
-* Exim Relay: 4.99.5-r0-4
+* Exim Relay: 4.100.2-r0-0
 * Firezone: 0.7.36
 * Fluffychat: v2.11.6
 * Google Chat Bridge: v0.5.2
 * Google Messages Bridge: v0.2611.0
 * Google Voice Bridge: v0.2611.0
 * Gotosocial: 0.22.3
-* Grafana: 13.0.2
+* Grafana: 13.3.2
 * Heisenbridge: 1.15.4
 * Honoroit: v0.9.30
 * Hookshot Bridge: 7.6.2
@@ -56,7 +56,7 @@
 * Prometheus Node Exporter: v1.13.1
 * Prometheus Postgres Exporter: v0.21.1
 * Radicale: 3.9.2.0
-* Sable: 26.11.4
+* Sable: 26.12.1
 * Schildichat: 1.11.109-sc.0.test.0
 * Signal Bridge: v0.2611.0
 * Slack Bridge: v0.2611.0

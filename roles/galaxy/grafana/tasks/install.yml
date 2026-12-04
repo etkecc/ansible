@@ -30,6 +30,10 @@
     owner: "{{ grafana_uid }}"
     group: "{{ grafana_gid }}"
   with_items:
+    - src: labels.j2
+      dst: "{{ grafana_base_path }}/labels"
+    - src: env.j2
+      dst: "{{ grafana_base_path }}/env"
     - src: grafana.ini.j2
       dst: "{{ grafana_config_path }}/grafana.ini"
     - src: provisioning/datasources.yaml.j2
@@ -48,10 +52,6 @@
       dst: "{{ grafana_config_path }}/provisioning/alerting/notification_template_groups.yaml"
     - src: provisioning/plugins.yaml.j2
       dst: "{{ grafana_config_path }}/provisioning/plugins/default.yaml"
-    - src: labels.j2
-      dst: "{{ grafana_base_path }}/labels"
-    - src: env.j2
-      dst: "{{ grafana_base_path }}/env"
   register: grafana_support_files_result
 
 - name: Ensure Grafana dashboard(s) downloaded

@@ -35,7 +35,7 @@
       register: linkding_original_container_id
       changed_when: false
 
-    - name: Change the linkding database password
+    - name: Change the linkding configuration
       ansible.builtin.set_fact:
         linkding_database_password: my_changed_database_password
 

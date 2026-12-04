@@ -1,5 +1,5 @@
-# SPDX-FileCopyrightText: 2022 - 2025 Slavi Pantaleev
-# SPDX-FileCopyrightText: 2025 Suguru Hirahara
+# SPDX-FileCopyrightText: 2022-2025 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2025, 2026 Suguru Hirahara
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -28,13 +28,12 @@
     group: "{{ postgres_backup_gid }}"
   with_items:
     - "{{ postgres_backup_base_path }}"
-    - "{{ postgres_backup_config_path }}"
     - "{{ postgres_backup_data_path }}"
 
 - name: Ensure postgres-backup-local support files installed
   ansible.builtin.template:
     src: "{{ role_path }}/templates/{{ item }}.j2"
-    dest: "{{ postgres_backup_config_path }}/{{ item }}"
+    dest: "{{ postgres_backup_base_path }}/{{ item }}"
     mode: "0640"
     owner: "{{ postgres_backup_uid }}"
     group: "{{ postgres_backup_gid }}"
@@ -93,6 +92,9 @@
     mode: "0644"
   register: postgres_backup_systemd_service_result
 
+- name: Determine whether postgres-backup-local container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether postgres-backup-local needs a restart
   ansible.builtin.set_fact:
     postgres_backup_restart_necessary: >-
@@ -103,4 +105,5 @@
         or postgres_backup_network_creation_result_ansible_module.changed | default(false)
         or postgres_backup_network_creation_result_command.changed | default(false)
         or postgres_backup_systemd_service_result.changed | default(false)
+        or postgres_backup_container_stale | bool
       }}

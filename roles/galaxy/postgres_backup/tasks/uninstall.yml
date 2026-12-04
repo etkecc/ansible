@@ -24,9 +24,9 @@
         path: "{{ item }}"
         state: absent
       with_items:
+        - "{{ postgres_backup_base_path }}"
         # We intentionally don't delete `postgres_backup_data_path` here
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_backup_identifier }}.service"
-        - "{{ postgres_backup_config_path }}"
 
     - name: Ensure postgres-backup-local container network does not exist
       when: postgres_backup_container_network_deletion_enabled and postgres_backup_container_network != 'host'
