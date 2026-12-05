@@ -4,16 +4,21 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 ---
+# Each time the container starts, the linuxserver/ddclient image sets the mode of
+# /config (ddclient_config_path on the host) to 0700 and of the files directly in it,
+# such as ddclient.conf, to 0600.
+# The config directory and ddclient.conf use the same modes, so that the next playbook
+# run does not change them back and mark ddclient for a restart.
 - name: Ensure ddclient paths exist
   ansible.builtin.file:
-    path: "{{ item }}"
+    path: "{{ item.path }}"
     state: directory
-    mode: "0750"
+    mode: "{{ item.mode }}"
     owner: "{{ ddclient_uid }}"
     group: "{{ ddclient_gid }}"
   with_items:
-    - "{{ ddclient_base_path }}"
-    - "{{ ddclient_config_path }}"
+    - { path: "{{ ddclient_base_path }}", mode: "0750" }
+    - { path: "{{ ddclient_config_path }}", mode: "0700" }
 
 - name: Ensure ddclient support file installed
   ansible.builtin.template:
@@ -30,7 +35,7 @@
   ansible.builtin.template:
     src: "{{ role_path }}/templates/ddclient.conf.j2"
     dest: "{{ ddclient_config_path }}/ddclient.conf"
-    mode: "0644"
+    mode: "0600"  # Matches the mode the container image sets
     owner: "{{ ddclient_uid }}"
     group: "{{ ddclient_gid }}"
   register: ddclient_config_file_result
@@ -87,7 +92,7 @@
     - name: Ensure ddclient container image is built
       community.docker.docker_image_build:
         name: "{{ ddclient_container_image_self_build_name }}"
-        dockerfile: Dockerfile
+        dockerfile: "{{ ddclient_container_image_self_build_dockerfile }}"
         path: "{{ ddclient_container_image_self_build_src_files_path }}"
         pull: true
         args:

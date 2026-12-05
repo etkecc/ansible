@@ -23,6 +23,12 @@
     - ddclient_uid
     - ddclient_gid
 
+- name: Fail if ddclient architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ ddclient_architecture }}`) which is not currently supported.
+  when: "ddclient_architecture not in ['amd64', 'arm64']"
+
 - name: Fail if no ddclient configurations specified
   ansible.builtin.fail:
     msg: >-

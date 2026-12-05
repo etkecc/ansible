@@ -23,6 +23,8 @@ ddclient_config_path: "{{ ddclient_base_path }}/config"
 # renovate: datasource=docker depName=ghcr.io/linuxserver/ddclient versioning=semver
 ddclient_version: 4.0.0
 
+ddclient_architecture: amd64
+
 ddclient_uid: ""
 ddclient_gid: ""
 
@@ -35,8 +37,9 @@ ddclient_container_image_registry_prefix_upstream_default: ghcr.io/
 ddclient_container_image_self_build: false
 ddclient_container_image_self_build_name: "linuxserver/ddclient:{{ ddclient_container_image_self_build_repo_version }}"
 ddclient_container_image_self_build_repo: "https://github.com/linuxserver/docker-ddclient.git"
-ddclient_container_image_self_build_repo_version: "{{ ddclient_version if ddclient_version != 'latest' else 'master' }}"
+ddclient_container_image_self_build_repo_version: master
 ddclient_container_image_self_build_src_files_path: "{{ ddclient_base_path }}/docker-src"
+ddclient_container_image_self_build_dockerfile: "{{ 'Dockerfile' if ddclient_architecture == 'amd64' else 'Dockerfile.aarch64' }}"  # arm32 is not supported
 
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 ddclient_container_network: "{{ ddclient_identifier }}"

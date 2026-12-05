@@ -1,0 +1,129 @@
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2026 Suguru Hirahara
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Run the default scenario's ddclient verification before making changes
+  ansible.builtin.import_playbook: ../default/verify.yml
+
+# A container's configuration (environment variables, labels, etc.) is frozen at creation time.
+#
+# This scenario emulates a run which changed ddclient's configuration,
+# but did not get to restart the service (e.g. because it failed midway).
+#
+# It then verifies that:
+# - subsequent runs still consider a restart necessary, even though the configuration files no longer change
+# - running in check mode works and does not restart anything
+# - once the service manager restarts the service, the container is no longer considered stale
+- name: Verify ddclient recovers from a stale container
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Retrieve the original ddclient container ID
+      ansible.builtin.command:
+        cmd: docker inspect --type=container --format={{ '{{' }}.Id{{ '}}' }} ddclient
+      register: ddclient_original_container_id
+      changed_when: false
+
+    - name: Change the ddclient configuration
+      ansible.builtin.set_fact:
+        ddclient_environment_variables_tz: Europe/Sofia
+
+    - name: Apply the changed configuration without restarting ddclient
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+      loop_control:
+        loop_var: role_name
+
+    - name: Install ddclient with the changed configuration
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+
+    - name: Assert that a ddclient restart is considered necessary
+      ansible.builtin.assert:
+        that: ddclient_restart_necessary | bool
+        fail_msg: "A ddclient restart is not considered necessary, even though its configuration changed"
+
+    - name: Install ddclient again, without any configuration changes
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+
+    - name: Assert that a ddclient restart is still considered necessary
+      ansible.builtin.assert:
+        that:
+          - ddclient_restart_necessary | bool
+          - ddclient_container_stale | bool
+        fail_msg: >-
+          A ddclient restart is no longer considered necessary,
+          even though the running container was created from an older configuration
+
+    - name: Install ddclient again, in check mode
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+        apply:
+          check_mode: true
+
+    - name: Assert that a ddclient restart is still considered necessary in check mode
+      ansible.builtin.assert:
+        that:
+          - ddclient_restart_necessary | bool
+          - ddclient_container_stale | bool
+        fail_msg: "A ddclient restart is not considered necessary in check mode, even though the running container is stale"
+
+    - name: Assert that the original ddclient container is still running
+      ansible.builtin.command:
+        cmd: docker inspect --type=container --format={{ '{{' }}.Id{{ '}}' }} ddclient
+      register: ddclient_container_id
+      changed_when: false
+      failed_when: ddclient_container_id.stdout != ddclient_original_container_id.stdout
+
+    # Emulates the service manager, which restarts services that are considered to need a restart.
+    - name: Restart ddclient, because a restart is considered necessary
+      ansible.builtin.systemd_service:
+        name: ddclient.service
+        state: restarted
+        daemon_reload: true
+      when: ddclient_restart_necessary | bool
+
+    - name: Retrieve the new ddclient container ID
+      ansible.builtin.command:
+        cmd: docker inspect --type=container --format={{ '{{' }}.Id{{ '}}' }} ddclient
+      register: ddclient_new_container_id
+      changed_when: false
+
+    - name: Assert that ddclient was restarted
+      ansible.builtin.assert:
+        that: ddclient_new_container_id.stdout != ddclient_original_container_id.stdout
+        fail_msg: "The ddclient container was not recreated"
+
+    - name: Install ddclient again, after the restart
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: install
+        public: true
+
+    - name: Assert that a ddclient restart is no longer considered necessary
+      ansible.builtin.assert:
+        that:
+          - not ddclient_container_stale | bool
+          - not ddclient_restart_necessary | bool
+        fail_msg: "A ddclient restart is considered necessary, even though the running container is up to date"
+
+- name: Run the default scenario's ddclient verification after the restart
+  ansible.builtin.import_playbook: ../default/verify.yml
+  vars:
+    ddclient_expected_timezone: Europe/Sofia
+    ddclient_expected_timezone_abbreviation: EET
