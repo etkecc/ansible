@@ -22,6 +22,12 @@ container_socket_proxy_container_image_registry_prefix: "{{ container_socket_pro
 container_socket_proxy_container_image_registry_prefix_upstream: "{{ container_socket_proxy_container_image_registry_prefix_upstream_default }}"
 container_socket_proxy_container_image_registry_prefix_upstream_default: ghcr.io/
 
+container_socket_proxy_container_image_self_build: false
+container_socket_proxy_container_image_self_build_name: "tecnativa/docker-socket-proxy:{{ container_socket_proxy_container_image_self_build_repo_version }}"
+container_socket_proxy_container_image_self_build_repo: "https://github.com/Tecnativa/docker-socket-proxy.git"
+container_socket_proxy_container_image_self_build_repo_version: master
+container_socket_proxy_container_image_self_build_src_files_path: "{{ container_socket_proxy_base_path }}/docker-src"
+
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 container_socket_proxy_container_network: "{{ container_socket_proxy_identifier }}"
 

@@ -97,7 +97,7 @@ It is also possible to control if helper CLI scripts should prefer Unix socket c
 
 ### Importing database
 
-### Prerequisites
+#### Prerequisites
 
 The playbook supports importing Postgres dump files in **text** (e.g. `pg_dump > dump.sql`) or **gzipped** formats (e.g. `pg_dump | gzip -c > dump.sql.gz`).
 
@@ -105,7 +105,11 @@ Importing multiple databases (as dumped by `pg_dumpall`) is also supported.
 
 Before doing the actual import, **you need to upload your Postgres dump file to the server** (any path is okay).
 
-### Importing a dump file
+**The database you import into must already exist in the Postgres instance managed by this role.** `postgres_default_import_database` only selects which database `psql` connects to; it does not create the database. For a single-database dump (e.g. `pg_dump miniflux`), create the database first (for example, by configuring the service's database name and running the install/setup tags so that it gets created as a managed database, or manually with the CLI) and make sure its name matches the name the service is configured to use. The database should be empty; if the service has already started and created its schema in it, drop and recreate it before importing.
+
+For a dump made with `pg_dumpall`, leave `postgres_default_import_database` at the default (`main`). Such a dump contains `CREATE DATABASE` statements and creates the databases itself. Connecting to a database which the dump has not created yet fails with `database ... does not exist`.
+
+#### Importing a dump file
 
 To import, run this command (make sure to replace `SERVER_PATH_TO_POSTGRES_DUMP_FILE` with a file path on your server):
 
@@ -118,7 +122,7 @@ ansible-playbook -i inventory/hosts setup.yml --tags=import-postgres \
 💡 **Notes**:
 
 - `SERVER_PATH_TO_POSTGRES_DUMP_FILE` must be a file path to a Postgres dump file on the server (not on your local machine!)
-- `postgres_default_import_database` defaults to `main`, which is useful for importing multiple databases (for dumps made with `pg_dumpall`). If you're importing a single database (e.g. `miniflux`), consider changing `postgres_default_import_database` to the name of the database (e.g. `miniflux`)
+- `postgres_default_import_database` defaults to `main`, which is useful for importing multiple databases (for dumps made with `pg_dumpall`). If you're importing a single database (e.g. `miniflux`), set it to the name of the existing database (e.g. `miniflux`). If the database name differs from what the service is configured to use, change the service's database name setting and re-run the install/setup tags before importing.
 - after importing a large database, it's a good idea to run [an `ANALYZE` operation](https://www.postgresql.org/docs/current/sql-analyze.html) to make Postgres rebuild its database statistics and optimize its query planner. You can easily do this via the playbook by running `ansible-playbook -i inventory/hosts setup.yml --tags=run-postgres-vacuum -e postgres_vacuum_preset=analyze` (refer to [Vacuuming PostgreSQL](#vacuuming-postgresql) for more details).
 
 ### Example playbook

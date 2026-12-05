@@ -63,6 +63,60 @@
     msg: "Could not find existing Postgres installation"
   when: "not postgres_detected_existing | bool"
 
+# psql connects to `postgres_default_import_database` before it starts reading the dump.
+# A single-database dump does not create the database it is imported into, so a missing database
+# only produces a generic "database ... does not exist" error from psql.
+- name: Check whether the database to import into exists
+  when: not ansible_check_mode | bool
+  ansible.builtin.command:
+    argv: >-
+      {{
+        devture_systemd_docker_base_host_command_docker.split()
+        + [
+          'exec',
+          '-i',
+          '--env-file=' ~ postgres_base_path ~ '/env-postgres-psql',
+          postgres_identifier,
+          'psql',
+          '--no-psqlrc',
+          '--set=ON_ERROR_STOP=1',
+          '--host=127.0.0.1',
+          '--dbname=' ~ postgres_default_import_database,
+        ]
+      }}
+    stdin: "SELECT 1;"
+  register: postgres_import_database_exists_result
+  changed_when: false
+  failed_when: false
+
+- name: Fail if the database to import into does not exist
+  when:
+    - not ansible_check_mode | bool
+    - postgres_import_database_exists_result.rc | default(0) != 0
+    - ('database "' ~ postgres_default_import_database ~ '" does not exist') in (postgres_import_database_exists_result.stderr | default(''))
+  ansible.builtin.fail:
+    msg: |-
+      The database `{{ postgres_default_import_database }}` does not exist.
+
+      `postgres_default_import_database` only selects the database which psql connects to. It does not create it.
+      Run `{{ postgres_bin_path }}/cli -c '\l'` to list the databases which actually exist in this Postgres instance.
+
+      - If you are importing a single-database dump (`pg_dump <database>`), create the database (and its role) first.
+        Either configure the service's database name and run the install/setup tags so that it gets created as a
+        managed database, or create it manually (for example, with `{{ postgres_bin_path }}/cli`).
+      - If the dump was made with `pg_dumpall`, leave `postgres_default_import_database` at its default
+        (`{{ postgres_db_name }}`). Such a dump creates the databases itself.
+
+- name: Fail if the database to import into could not be connected to
+  when:
+    - not ansible_check_mode | bool
+    - postgres_import_database_exists_result.rc | default(0) != 0
+  ansible.builtin.fail:
+    msg: |-
+      Could not connect to the database `{{ postgres_default_import_database }}`:
+      psql exited with code {{ postgres_import_database_exists_result.rc }}.
+      {{ postgres_import_database_exists_result.stderr | default('') }}
+
 # Starting the database container had automatically created the default
 # role (`postgres_connection_username`) and database (`postgres_db_name`).
 # The dump most likely contains those same entries and would try to re-create them, leading to errors.
@@ -70,7 +124,19 @@
 #
 # The dump is streamed into psql inside the (running) Postgres container, which connects the same way
 # the managed databases preparation does, with the credentials from the env-postgres-psql file (which Docker reads itself).
+#
+# psql connects to the target database before it starts reading the dump, so the dump can never be the thing
+# which creates it. If a `pg_dumpall` dump contains a `CREATE DATABASE` statement for it, that statement can only
+# fail with "database already exists", so we skip it too. This only applies to this import (not to later imports
+# or upgrades) and only to plain names, which need no escaping in the regular expression.
 - name: Generate Postgres database import command
+  vars:
+    postgres_import_target_database_ignore_regex: >-
+      {{
+        ('^CREATE DATABASE \"?' ~ postgres_default_import_database ~ '\"?\s')
+        if (postgres_default_import_database is match('^[A-Za-z0-9_-]+$') and postgres_default_import_database not in postgres_import_databases_to_ignore)
+        else ''
+      }}
   ansible.builtin.set_fact:
     postgres_import_command: >-
       {{ devture_systemd_docker_base_host_command_docker }} exec -i
@@ -85,6 +151,9 @@
       {% endif %}
       {% if postgres_import_databases_to_ignore | length > 0 %}
       grep -vE '{{ postgres_import_databases_ignore_regex }}' |
+      {% endif %}
+      {% if postgres_import_target_database_ignore_regex != '' %}
+      grep -vE '{{ postgres_import_target_database_ignore_regex }}' |
       {% endif %}
       {% if postgres_import_schemas_to_ignore | length > 0 %}
       grep -vE '{{ postgres_import_schemas_ignore_regex }}' |

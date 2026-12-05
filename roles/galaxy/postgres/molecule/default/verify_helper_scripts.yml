@@ -107,3 +107,75 @@
         that: (postgres_verify_imported.stdout | trim) == 'molecule-import-value'
         fail_msg: "Importing did not bring the data in: {{ postgres_verify_imported.stdout }}{{ postgres_verify_imported.stderr }}"
         success_msg: "Importing a compressed dump works"
+
+    # psql connects to the target database before reading the dump, so the dump can never create it.
+    # A full-cluster dump contains `CREATE DATABASE` for every database (including the target),
+    # which must be ignored when the target database already exists.
+    - name: Make a compressed dump which also contains a CREATE DATABASE for its target
+      ansible.builtin.shell:
+        cmd: >-
+          set -o pipefail
+          && docker exec -i postgres sh -c 'zstd --stdout' > {{ postgres_verify_dump_directory }}/molecule-import-existing.sql.zst
+        stdin: |
+          CREATE DATABASE molecule_import_existing WITH TEMPLATE = template0;
+          \c molecule_import_existing
+          CREATE TABLE probe (value text);
+          INSERT INTO probe VALUES ('molecule-import-existing-value');
+        executable: /bin/bash
+      changed_when: true
+
+    - name: Create the database that the dump also tries to create
+      ansible.builtin.command:
+        cmd: /postgres/bin/cli-non-interactive -d main -tAc "CREATE DATABASE molecule_import_existing"
+      changed_when: true
+
+    - name: Import a dump into an existing database which the dump also tries to create
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+        tasks_from: import_postgres
+      vars:
+        server_path_postgres_dump: "{{ postgres_verify_dump_directory }}/molecule-import-existing.sql.zst"
+        postgres_default_import_database: molecule_import_existing
+
+    - name: Read the imported data back from the existing database
+      ansible.builtin.command:
+        cmd: /postgres/bin/cli-non-interactive -d molecule_import_existing -tAc "SELECT value FROM probe"
+      register: postgres_verify_imported_existing
+      changed_when: false
+
+    - name: Assert the dump was imported into the existing database
+      ansible.builtin.assert:
+        that: (postgres_verify_imported_existing.stdout | trim) == 'molecule-import-existing-value'
+        fail_msg: >-
+          Importing into an existing database did not bring the data in:
+          {{ postgres_verify_imported_existing.stdout }}{{ postgres_verify_imported_existing.stderr }}
+        success_msg: "Importing into an existing database works even when the dump tries to create it"
+
+    - name: Try to import into a database that does not exist
+      block:
+        - name: Import into a database that does not exist
+          ansible.builtin.include_role:
+            name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+            tasks_from: import_postgres
+          vars:
+            server_path_postgres_dump: "{{ postgres_verify_dump_directory }}/molecule-import.sql.zst"
+            postgres_default_import_database: molecule_missing_database
+
+        - name: Record that the import did not fail
+          ansible.builtin.set_fact:
+            postgres_verify_missing_database_import_failed: false
+      rescue:
+        - name: Record the failure message
+          ansible.builtin.set_fact:
+            postgres_verify_missing_database_import_failed: true
+            postgres_verify_missing_database_import_message: "{{ ansible_failed_result.msg | default('') }}"
+
+    - name: Assert the import refused a missing target database
+      ansible.builtin.assert:
+        that:
+          - postgres_verify_missing_database_import_failed | bool
+          - "'does not exist' in postgres_verify_missing_database_import_message"
+        fail_msg: >-
+          Importing into a missing database was not refused with a helpful message:
+          {{ postgres_verify_missing_database_import_message | default('no failure') }}
+        success_msg: "Importing into a missing database is refused with a helpful message"

@@ -163,7 +163,7 @@ prometheus_postgres_exporter_auto_discover_databases_enabled: true
 prometheus_postgres_exporter_web_listen_address: ":{{ prometheus_postgres_exporter_container_http_port }}"
 
 # Controls the DATA_SOURCE_NAME environment variable
-prometheus_postgres_exporter_env_variable_data_source_name: "postgresql://{{ prometheus_postgres_exporter_database_username }}:{{ prometheus_postgres_exporter_database_password }}@{{ prometheus_postgres_exporter_database_hostname }}:{{ prometheus_postgres_exporter_database_port }}/{{ prometheus_postgres_exporter_database_name }}?sslmode={{ prometheus_postgres_exporter_database_sslmode }}"
+prometheus_postgres_exporter_env_variable_data_source_name: "postgresql://{{ prometheus_postgres_exporter_database_username | urlencode | replace('/', '%2F') }}:{{ prometheus_postgres_exporter_database_password | urlencode | replace('/', '%2F') }}@{{ prometheus_postgres_exporter_database_hostname }}:{{ prometheus_postgres_exporter_database_port }}/{{ prometheus_postgres_exporter_database_name }}?sslmode={{ prometheus_postgres_exporter_database_sslmode }}"
 
 # prometheus_postgres_exporter_dashboard_urls contains a list of URLs with Grafana dashboard definitions.
 # This role doesn't make use of this variable, but you can hook this into other roles.
