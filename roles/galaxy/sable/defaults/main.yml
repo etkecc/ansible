@@ -21,7 +21,9 @@ sable_base_path: "/{{ sable_identifier }}"
 sable_config_path: "{{ sable_base_path }}/config"
 
 # renovate: datasource=docker depName=git.sable.moe/sableclient/sable-next versioning=semver
-sable_version: 26.12.1
+sable_version: 26.12.2
+
+sable_architecture: amd64
 
 sable_uid: ""
 sable_gid: ""

@@ -29,6 +29,12 @@
     - sable_gid
     - sable_default_hs_url
 
+- name: Fail if Sable architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ sable_architecture }}`) which is not currently supported.
+  when: "sable_architecture not in ['amd64', 'arm64']"
+
 - name: Run if Traefik is enabled
   when: sable_container_labels_traefik_enabled | bool
   block:

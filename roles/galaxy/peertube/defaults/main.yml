@@ -17,7 +17,7 @@ peertube_data_path: "{{ peertube_base_path }}/data"
 peertube_tmp_path: "{{ peertube_base_path }}/tmp"
 
 # renovate: datasource=docker depName=chocobozzz/peertube versioning=semver
-peertube_version: v8.3.2
+peertube_version: v9.0.0
 
 peertube_architecture: amd64
 
@@ -460,6 +460,63 @@ peertube_config_object_storage_captions_bucket_name: peertube
 peertube_config_object_storage_captions_prefix: captions/
 # Controls the PEERTUBE_OBJECT_STORAGE_CAPTIONS_BASE_URL environment variable
 peertube_config_object_storage_captions_base_url: ""
+
+# PeerTube v9 requires these storage sections when object storage is enabled.
+# Controls the PEERTUBE_OBJECT_STORAGE_AVATARS_BUCKET_NAME environment variable.
+peertube_config_object_storage_avatars_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_AVATARS_PREFIX environment variable.
+peertube_config_object_storage_avatars_prefix: avatars/
+# Controls the PEERTUBE_OBJECT_STORAGE_AVATARS_BASE_URL environment variable.
+peertube_config_object_storage_avatars_base_url: ""
+
+# Controls the PEERTUBE_OBJECT_STORAGE_THUMBNAILS_BUCKET_NAME environment variable.
+peertube_config_object_storage_thumbnails_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_THUMBNAILS_PREFIX environment variable.
+peertube_config_object_storage_thumbnails_prefix: thumbnails/
+# Controls the PEERTUBE_OBJECT_STORAGE_THUMBNAILS_BASE_URL environment variable.
+peertube_config_object_storage_thumbnails_base_url: ""
+
+# Controls the PEERTUBE_OBJECT_STORAGE_STORYBOARDS_BUCKET_NAME environment variable.
+peertube_config_object_storage_storyboards_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_STORYBOARDS_PREFIX environment variable.
+peertube_config_object_storage_storyboards_prefix: storyboards/
+# Controls the PEERTUBE_OBJECT_STORAGE_STORYBOARDS_BASE_URL environment variable.
+peertube_config_object_storage_storyboards_base_url: ""
+
+# Controls the PEERTUBE_OBJECT_STORAGE_TORRENTS_BUCKET_NAME environment variable.
+peertube_config_object_storage_torrents_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_TORRENTS_PREFIX environment variable.
+peertube_config_object_storage_torrents_prefix: torrents/
+# Controls the PEERTUBE_OBJECT_STORAGE_TORRENTS_BASE_URL environment variable.
+peertube_config_object_storage_torrents_base_url: ""
+
+# Controls the PEERTUBE_OBJECT_STORAGE_UPLOADS_BUCKET_NAME environment variable.
+peertube_config_object_storage_uploads_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_UPLOADS_PREFIX environment variable.
+peertube_config_object_storage_uploads_prefix: uploads/
+# Controls the PEERTUBE_OBJECT_STORAGE_UPLOADS_BASE_URL environment variable.
+peertube_config_object_storage_uploads_base_url: ""
+
+# Controls the PEERTUBE_OBJECT_STORAGE_STAGING_BUCKET_NAME environment variable.
+peertube_config_object_storage_staging_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_STAGING_PREFIX environment variable.
+peertube_config_object_storage_staging_prefix: staging/
+# Controls the PEERTUBE_OBJECT_STORAGE_STAGING_BASE_URL environment variable.
+peertube_config_object_storage_staging_base_url: ""
+
+# Controls the PEERTUBE_OBJECT_STORAGE_CACHE_BUCKET_NAME environment variable.
+peertube_config_object_storage_cache_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_CACHE_PREFIX environment variable.
+peertube_config_object_storage_cache_prefix: cache/
+# Controls the PEERTUBE_OBJECT_STORAGE_CACHE_BASE_URL environment variable.
+peertube_config_object_storage_cache_base_url: ""
+
+# Controls the PEERTUBE_OBJECT_STORAGE_REDUNDANCY_BUCKET_NAME environment variable.
+peertube_config_object_storage_redundancy_bucket_name: peertube
+# Controls the PEERTUBE_OBJECT_STORAGE_REDUNDANCY_PREFIX environment variable.
+peertube_config_object_storage_redundancy_prefix: redundancy/
+# Controls the PEERTUBE_OBJECT_STORAGE_REDUNDANCY_BASE_URL environment variable.
+peertube_config_object_storage_redundancy_base_url: ""
 
 # Controls the PEERTUBE_OBJECT_STORAGE_UPLOAD_ACL_PUBLIC environment variable
 peertube_config_object_storage_upload_acl_public: public-read

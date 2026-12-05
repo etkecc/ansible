@@ -39,7 +39,7 @@
 * Meta Messenger Bridge: v0.2611.0
 * Miniflux: 2.3.6
 * Ntfy: v2.38.3
-* Peertube: v8.3.2
+* Peertube: v9.0.0
 * Postgres Container Image V10: 10.23
 * Postgres Container Image V11: 11.22
 * Postgres Container Image V12: 12.22
@@ -56,7 +56,7 @@
 * Prometheus Node Exporter: v1.13.1
 * Prometheus Postgres Exporter: v0.21.1
 * Radicale: 3.9.2.0
-* Sable: 26.12.1
+* Sable: 26.12.2
 * Schildichat: 1.11.109-sc.0.test.0
 * Signal Bridge: v0.2611.0
 * Slack Bridge: v0.2611.0
