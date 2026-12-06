@@ -22,7 +22,7 @@
 * Honoroit: v0.9.30
 * Hookshot Bridge: 7.6.2
 * Hydrogen: v0.5.1
-* Image: 1.4.5-2.2.0
+* Image: 1.4.5-2.2.1
 * Jitsi: stable-11509-2
 * Jitsi LDAP: 3
 * Jitsi User Verification: 19b69e543cdb99b16a939eeed921d7ed1da57d44
@@ -55,7 +55,7 @@
 * Prometheus Nginxlog Exporter: v1.11.0
 * Prometheus Node Exporter: v1.13.1
 * Prometheus Postgres Exporter: v0.21.1
-* Radicale: 3.9.2.0
+* Radicale: 3.9.3.1
 * Sable: 26.12.3
 * Schildichat: 1.11.109-sc.0.test.0
 * Signal Bridge: v0.2611.0

@@ -243,9 +243,12 @@ miniflux_database_socket_path_container: /run-postgres
 miniflux_database_socket_path_host: ""
 
 # See: https://pkg.go.dev/github.com/lib/pq#hdr-URL_connection_strings-NewConfig
+#
+# In the `key=value` form, the username and password are quoted, with `'` and `\` escaped by a backslash,
+# so that a space or a quote in them does not break the string.
 miniflux_database_connection_string: |
   {% if miniflux_database_socket_enabled %}
-  user={{ miniflux_database_username }} password={{ miniflux_database_password }} dbname={{ miniflux_database_name }} sslmode=disable host={{ miniflux_database_socket_path_container }}
+  user='{{ miniflux_database_username | regex_replace("(['\\])", "\\\1") }}' password='{{ miniflux_database_password | regex_replace("(['\\])", "\\\1") }}' dbname={{ miniflux_database_name }} sslmode=disable host={{ miniflux_database_socket_path_container }}
   {% else %}
   postgres://{{ miniflux_database_username | urlencode | replace('/', '%2F') }}:{{ miniflux_database_password | urlencode | replace('/', '%2F') }}@{{ miniflux_database_hostname }}:{{ miniflux_database_port }}/{{ miniflux_database_name }}?sslmode={{ miniflux_database_sslmode }}
   {%- endif -%}
