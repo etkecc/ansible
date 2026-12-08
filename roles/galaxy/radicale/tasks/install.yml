@@ -105,6 +105,9 @@
     # repository out at a tag therefore only picks the `Dockerfile`, not the
     # Radicale that ends up in the image - the build argument has to be passed
     # too, or every self-built image runs Radicale's development branch.
+    #
+    # `DEPENDENCIES` is passed as well, because Radicale's `Dockerfile` leaves
+    # cheroot out of its default extras, while `config.j2` sets `[server] type = cheroot`.
     - name: Ensure Radicale container image is built
       community.docker.docker_image_build:
         name: "{{ radicale_container_image_self_build_name }}"
@@ -112,6 +115,7 @@
         path: "{{ radicale_container_image_self_build_src_files_path }}"
         args:
           VERSION: "{{ radicale_container_image_self_build_repo_version }}"
+          DEPENDENCIES: "bcrypt,h2,oauth2,rabbitmq,cheroot"
         pull: true
         rebuild: "{{ 'always' if radicale_git_pull_results.changed | bool else 'never' }}"
       register: radicale_container_image_build_result
