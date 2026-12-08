@@ -9,7 +9,7 @@
 * Discord Bridge: v0.7.7
 * Draupnir: v3.2.0
 * Element: v1.12.36
-* Etherpad: 3.3.22
+* Etherpad: 3.3.24
 * Exim Relay: 4.100.2-r0-0
 * Firezone: 0.7.36
 * Fluffychat: v2.11.6
@@ -49,6 +49,7 @@
 * Postgres Container Image V16: 16.16
 * Postgres Container Image V17: 17.12
 * Postgres Container Image V18: 18.7
+* Postgres Container Image V19: 19.0
 * Postgres Container Image V9: 9.6.24
 * Postmoogle Bridge: v0.9.31
 * Prometheus: v3.16.0
@@ -72,7 +73,7 @@
 * Synapse Reverse Proxy Companion: 1.31.10-alpine
 * Synapse S3 Storage Provider: 1.7.0
 * Telegram Bridge: v0.2611.0
-* Traefik: v3.8.0
+* Traefik: v3.8.1
 * Traefik Certs Dumper: v2.11.4
 * Traefik Proxy Protocol: 1
 * Twitter Bridge: v0.2609.0

@@ -88,6 +88,11 @@
         postgres_detected_version_number: 18
       when: "postgres_detected_version_string == '18' or postgres_detected_version_string.startswith('18.')"
 
+    - name: Determine corresponding container image to detected version (use 19.x, if detected)
+      ansible.builtin.set_fact:
+        postgres_detected_version_number: 19
+      when: "postgres_detected_version_string == '19' or postgres_detected_version_string.startswith('19.')"
+
     - name: Fail if detected Postgres version number not known to us
       ansible.builtin.fail:
         msg: "Unknown Postgres version number: {{ postgres_detected_version_number }}"

@@ -40,7 +40,8 @@ postgres_backup_container_image_v15: "{{ postgres_backup_container_image_registr
 postgres_backup_container_image_v16: "{{ postgres_backup_container_image_registry_prefix }}prodrigestivill/postgres-backup-local:16-{{ postgres_backup_container_image_distro }}-1a66318"
 postgres_backup_container_image_v17: "{{ postgres_backup_container_image_registry_prefix }}prodrigestivill/postgres-backup-local:17-{{ postgres_backup_container_image_distro }}-234f538"
 postgres_backup_container_image_v18: "{{ postgres_backup_container_image_registry_prefix }}prodrigestivill/postgres-backup-local:18-{{ postgres_backup_container_image_distro }}-d257e5d"
-postgres_backup_container_image_latest: "{{ postgres_backup_container_image_v18 }}"
+postgres_backup_container_image_v19: "{{ postgres_backup_container_image_registry_prefix }}prodrigestivill/postgres-backup-local:19-{{ postgres_backup_container_image_distro }}-8cdc61e"
+postgres_backup_container_image_latest: "{{ postgres_backup_container_image_v19 }}"
 
 # This variable is assigned at runtime if `postgres_backup_postgres_data_path` is not empty. Overriding its value in that case has no effect.
 postgres_backup_container_image_to_use: '{{ postgres_backup_container_image_latest }}'
