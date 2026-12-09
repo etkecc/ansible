@@ -1,6 +1,6 @@
 * Alpine: edge
 * Authentication Service: 1.30.0
-* Baibot: v2026.12.01.0
+* Baibot: v2026.12.08.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
 * Cinny: v4.12.8
@@ -17,12 +17,12 @@
 * Google Messages Bridge: v0.2611.0
 * Google Voice Bridge: v0.2611.0
 * Gotosocial: 0.22.3
-* Grafana: 13.3.2
+* Grafana: 13.4.0
 * Heisenbridge: 1.15.4
 * Honoroit: v0.9.30
 * Hookshot Bridge: 7.6.2
 * Hydrogen: v0.5.1
-* Image: 1.4.5-2.2.1
+* Image: 1.4.5-2.2.2
 * Jitsi: stable-11509-2
 * Jitsi LDAP: 3
 * Jitsi User Verification: 19b69e543cdb99b16a939eeed921d7ed1da57d44

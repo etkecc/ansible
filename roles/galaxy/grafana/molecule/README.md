@@ -49,6 +49,10 @@ Currently these testing scenarios are available:
 
 Tests a simple Grafana installation with no-added bells or whistles.
 
+### `default-stale-container`
+
+Tests that Grafana is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ### `features`
 
 Tests an advanced Grafana installation with several optional variables configured.
