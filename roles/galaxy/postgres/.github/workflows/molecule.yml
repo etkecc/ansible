@@ -45,6 +45,7 @@ jobs:
         scenario:
           - "17"
           - "18"
+          - immich
           - default
       fail-fast: false
 

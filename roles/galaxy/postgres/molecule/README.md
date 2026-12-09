@@ -49,6 +49,11 @@ Currently these testing scenarios are available:
 
 Tests a standard Postgres installation with the specified Postgres version.
 
+### `immich`
+
+Installs Postgres v18 with Immich's Postgres image (set up like the MASH playbook's Immich docs), upgrades it to v19, then re-runs the installation after a simulated interrupted relocation.
+Immich's v19 image initializes new clusters in a subdirectory of the data path, which tests `postgres_data_relocate_nested_cluster_enabled`.
+
 ### `default`
 
 Tests a standard Postgres installation with the latest Postgres version.

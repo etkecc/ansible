@@ -1,9 +1,9 @@
 * Alpine: edge
-* Authentication Service: 1.30.0
-* Baibot: v2026.12.08.0
+* Authentication Service: 1.31.0
+* Baibot: v2026.12.09.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
-* Cinny: v4.12.8
+* Cinny: v5.0.1
 * Container Socket Proxy: 3.4
 * Coturn: 4.19.2
 * Discord Bridge: v0.7.7
@@ -38,7 +38,7 @@
 * Meta Instagram Bridge: v0.2611.0
 * Meta Messenger Bridge: v0.2611.0
 * Miniflux: 2.3.6
-* Ntfy: v2.38.3
+* Ntfy: v2.38.4
 * Peertube: v9.0.0
 * Postgres Container Image V10: 10.23
 * Postgres Container Image V11: 11.22

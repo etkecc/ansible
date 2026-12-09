@@ -65,6 +65,11 @@
     path: "{{ postgres_auto_upgrade_backup_data_path }}"
   register: result_auto_upgrade_path
 
+- name: Abort, if the auto-upgrade backup data path collides with the nested cluster relocation's staging path
+  ansible.builtin.fail:
+    msg: "`postgres_auto_upgrade_backup_data_path` must not be `{{ postgres_data_path }}-relocating-nested-cluster`, which is used for relocating nested clusters."
+  when: "postgres_data_relocate_nested_cluster_enabled | bool and postgres_auto_upgrade_backup_data_path == postgres_data_path ~ '-relocating-nested-cluster'"
+
 - name: Abort, if existing Postgres auto-upgrade data path detected
   ansible.builtin.fail:
     msg: |-
@@ -75,9 +80,24 @@
 - name: Detect existing Postgres version
   ansible.builtin.import_tasks: tasks/detect_existing_postgres_version.yml
 
+# Relocating it here would stop Postgres (and the services requiring it) before the upgrade's maintenance window.
+- name: Check for a nested Postgres cluster
+  when: "postgres_data_relocate_nested_cluster_enabled | bool and not postgres_detected_existing | bool"
+  ansible.builtin.find:
+    paths: "{{ postgres_data_path }}"
+    patterns: PG_VERSION
+    recurse: true
+    depth: 2
+  register: postgres_upgrade_nested_cluster_find
+
 - name: Abort, if no existing Postgres version detected
   ansible.builtin.fail:
-    msg: "Could not find existing Postgres installation"
+    msg: >-
+      Could not find existing Postgres installation
+      {%- if postgres_upgrade_nested_cluster_find.files | default([]) | length > 0 %}
+      directly in `{{ postgres_data_path }}`, only in a subdirectory of it.
+      Run the playbook with `--tags=install-postgres` first, which moves it up, then upgrade.
+      {%- endif %}
   when: "not postgres_detected_existing | bool"
 
 - name: Abort, if already at latest Postgres version
@@ -95,15 +115,17 @@
     daemon_reload: true
   with_items: "{{ postgres_systemd_services_to_stop_for_maintenance_list }}"
 
+# Not `postgres_ensure_started_result`: preparing managed databases (during the install below) registers that one too,
+# which would overwrite whether Postgres was stopped before the upgrade.
 - name: Ensure Postgres service is started
   ansible.builtin.service:
     name: "{{ postgres_identifier }}"
     state: started
     daemon_reload: true
-  register: postgres_ensure_started_result
+  register: postgres_upgrade_ensure_started_result
 
 - name: Wait a bit, so that Postgres can start
-  when: "postgres_ensure_started_result.changed | bool and (postgres_start_wait_time | int) > 0"
+  when: "postgres_upgrade_ensure_started_result.changed | bool and (postgres_start_wait_time | int) > 0"
   ansible.builtin.wait_for:
     timeout: "{{ postgres_start_wait_time }}"
   delegate_to: 127.0.0.1
@@ -125,7 +147,7 @@
       --entrypoint={{ postgres_container_shell_path }}
       --mount type=bind,src={{ postgres_dump_dir }},dst=/out
       {{ postgres_detected_version_corresponding_container_image }}
-      -c "pg_dumpall -h {{ postgres_identifier }}
+      -c "set -o pipefail && pg_dumpall -h {{ postgres_identifier }}
       {{ '| gzip -c ' if postgres_dump_name.endswith('.gz') else '' }}
       {{ '| zstd --stdout ' if postgres_dump_name.endswith('.zst') else '' }}
       > /out/{{ postgres_dump_name }}"
@@ -165,6 +187,15 @@
   delegate_to: 127.0.0.1
   become: false
 
+# Normally already done while preparing managed databases (during the install above), but not every setup has those.
+- name: Relocate a nested Postgres cluster, if one was initialized in a subdirectory
+  when: postgres_data_relocate_nested_cluster_enabled | bool
+  ansible.builtin.include_tasks:
+    file: "{{ role_path }}/tasks/util/relocate_nested_data_directory.yml"
+    apply:
+      tags:
+        - always
+
 # Starting the database container had automatically created the default
 # role (`postgres_connection_username`) and database (`postgres_db_name`).
 # The dump most likely contains those same entries and would try to re-create them, leading to errors.
@@ -175,13 +206,13 @@
       {{ devture_systemd_docker_base_host_command_docker }} run --rm --name {{ postgres_identifier }}-import
       --log-driver=none
       --user={{ postgres_container_uid }}:{{ postgres_container_gid }}
-      --cap-drop=ALL
+      {{ '--cap-drop=ALL' if postgres_container_cap_drop_all_enabled else '' }}
       --network={{ postgres_container_network }}
       --env-file={{ postgres_base_path }}/env-postgres-psql
       --entrypoint={{ postgres_container_shell_path }}
       --mount type=bind,src={{ postgres_dump_dir }},dst=/in,ro
       {{ postgres_container_image_latest }}
-      -c "cat /in/{{ postgres_dump_name }} |
+      -c "set -o pipefail && cat /in/{{ postgres_dump_name }} |
       {{ 'gunzip |' if postgres_dump_name.endswith('.gz') else '' }}
       {{ 'unzstd |' if postgres_dump_name.endswith('.zst') else '' }}
       {% if postgres_import_roles_to_ignore | length > 0 %}
@@ -224,7 +255,7 @@
     state: absent
 
 - name: Ensure Postgres is stopped (if it previously was)
-  when: "postgres_ensure_started_result.changed | bool"
+  when: "postgres_upgrade_ensure_started_result.changed | bool"
   ansible.builtin.service:
     name: "{{ postgres_identifier }}"
     state: stopped

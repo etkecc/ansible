@@ -1,0 +1,86 @@
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Put test data into the v18 cluster
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Ensure test data with a vchordrq index exists
+      ansible.builtin.command:
+        cmd: >-
+          /postgres/bin/cli-non-interactive -d immich -v ON_ERROR_STOP=1 -c "
+          CREATE TABLE molecule_items (id int PRIMARY KEY, embedding vector(3));
+          INSERT INTO molecule_items SELECT i, ARRAY[random(), random(), random()]::vector(3) FROM generate_series(1, 1000) i;
+          CREATE INDEX molecule_items_index ON molecule_items USING vchordrq (embedding vector_cosine_ops);
+          "
+      changed_when: true
+
+# The role only upgrades when run with the `upgrade-postgres` tag alone, so this runs a separate playbook,
+# the way users do.
+- name: Upgrade Postgres from v18 to v19
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run the upgrade playbook with the upgrade-postgres tag
+      ansible.builtin.command:
+        cmd: >-
+          ansible-playbook
+          --inventory={{ lookup('env', 'MOLECULE_INVENTORY_FILE') | quote }}
+          --tags=upgrade-postgres
+          {{ (playbook_dir ~ '/upgrade.yml') | quote }}
+      register: postgres_upgrade_playbook_result
+      changed_when: true
+      failed_when: false
+
+    - name: Show the upgrade playbook output
+      ansible.builtin.debug:
+        var: postgres_upgrade_playbook_result.stdout_lines
+
+    - name: Fail if the upgrade playbook failed
+      ansible.builtin.fail:
+        msg: "The upgrade playbook failed (rc {{ postgres_upgrade_playbook_result.rc }}): {{ postgres_upgrade_playbook_result.stderr }}"
+      when: postgres_upgrade_playbook_result.rc != 0
+
+# Leaves the state that an interruption between the relocation's renames would leave behind,
+# then re-runs the installation, which should finish the relocation.
+- name: Simulate an interrupted relocation of a nested cluster
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Ensure Postgres is stopped
+      ansible.builtin.service:
+        name: postgres
+        state: stopped
+
+    - name: Move the cluster to the staging path and leave an empty data path
+      ansible.builtin.shell:
+        cmd: mv -T /postgres/data /postgres/data-relocating-nested-cluster && install -d -m 0700 -o 999 -g 999 /postgres/data
+      changed_when: true
+
+- name: Re-run the installation
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run the converge playbook
+      ansible.builtin.command:
+        cmd: >-
+          ansible-playbook
+          --inventory={{ lookup('env', 'MOLECULE_INVENTORY_FILE') | quote }}
+          --skip-tags=molecule-notest,notest
+          {{ (playbook_dir ~ '/converge.yml') | quote }}
+      register: postgres_reinstall_playbook_result
+      changed_when: true
+      failed_when: false
+
+    - name: Show the converge playbook output
+      ansible.builtin.debug:
+        var: postgres_reinstall_playbook_result.stdout_lines
+
+    - name: Fail if the converge playbook failed
+      ansible.builtin.fail:
+        msg: "The converge playbook failed (rc {{ postgres_reinstall_playbook_result.rc }}): {{ postgres_reinstall_playbook_result.stderr }}"
+      when: postgres_reinstall_playbook_result.rc != 0

@@ -1,0 +1,98 @@
+# SPDX-FileCopyrightText: 2026 spatterlight
+# SPDX-FileCopyrightText: 2026 Suguru Hirahara
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+    force: true
+driver:
+  name: docker
+platforms:
+  - name: postgres-${MOLECULE_DISTRO:-ubuntu2604}-immich
+    image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2604}-ansible:latest"
+    command: ${MOLECULE_DOCKER_COMMAND:-""}
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+      # Docker inside the instance stores images via containerd. Its storage
+      # cannot use overlay on top of the instance's own overlay filesystem, so a
+      # volume puts it on a real filesystem.
+      - /var/lib/containerd
+      # Immich's Postgres image refuses to run on overlay, so the data needs a real filesystem too.
+      - /postgres
+    # Remove volumes along with the instance, so that local runs do not leave
+    # gigabytes behind.
+    keep_volumes: false
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      callback_result_format: yaml
+  inventory:
+    group_vars:
+      all:
+        # Helper variables
+        postgres_debug_service_enabled: false
+        postgres_restarts_check_enabled: true
+
+        # Variables for Postgres, set up like the MASH playbook's Immich docs (components/immich/README.md) do.
+        # Converge installs v18. The side effect then upgrades to v19, whose image initializes new clusters
+        # in a subdirectory of the data path (see `postgres_data_relocate_nested_cluster_enabled`).
+        postgres_connection_password: password
+        postgres_allowed_versions_custom: [18]
+
+        postgres_container_image_registry_prefix_upstream_default: ghcr.io/
+        postgres_container_image_name: immich-app/postgres
+        postgres_container_image_suffix: ""
+        postgres_container_image_v18_version: 18-vectorchord0.5.3-pgvector0.8.1
+        postgres_container_image_v19_version: 19-vectorchord1.5.0-pgvector0.8.7
+
+        postgres_data_relocate_nested_cluster_enabled: true
+
+        postgres_uid: 999
+        postgres_gid: 999
+        postgres_container_uid: 0
+        postgres_container_gid: 0
+        postgres_container_read_only_enabled: false
+        postgres_container_cap_drop_all_enabled: false
+        postgres_container_mount_etc_passwd_enabled: false
+        postgres_process_extra_arguments_custom:
+          - "-c"
+          - "config_file=/etc/postgresql/postgresql.conf"
+
+        postgres_managed_databases_additional:
+          - name: immich
+            username: immich
+            password: immich-password
+            additional_sql_queries:
+              - '\c immich'
+              - CREATE EXTENSION IF NOT EXISTS vchord CASCADE;
+              - CREATE EXTENSION IF NOT EXISTS earthdistance CASCADE;
+  env:
+    # Workaround for https://github.com/ansible/molecule/issues/4391
+    ANSIBLE_ROLES_PATH: ${MOLECULE_PROJECT_DIRECTORY}/..:/.ansible/roles:/usr/share/ansible/roles:/etc/ansible/roles:~/.ansible/roles
+scenario:
+  # See: https://docs.ansible.com/projects/molecule/configuration/?h=test_sequence#scenario
+  test_sequence:
+    - dependency
+    - cleanup
+    - destroy
+    - syntax
+    - create
+    - prepare
+    - converge
+    # Disable idempotence test for now
+    # - idempotence
+    - side_effect
+    - verify
+    - cleanup
+    - destroy
+verifier:
+  name: ansible

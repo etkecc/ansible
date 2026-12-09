@@ -24,6 +24,17 @@ postgres_run_path: "{{ postgres_base_path }}/run"
 # so we can't bind-mount a directory beneath it. It's better to use something completely different (like `/data`) instead.
 # Related to: `postgres_server_environment_variable_pgdata`
 postgres_data_in_container_path: "/data"
+
+# Controls whether a new Postgres cluster that the container image created in a version-specific subdirectory
+# of `postgres_data_path` (e.g. `data/19`) gets moved up into `postgres_data_path`, where this role expects it.
+#
+# Since v18, the official image uses such a version-specific path by default, but respects our `PGDATA`
+# (see `postgres_server_environment_variable_pgdata`), so it does not need this.
+# Ref: https://github.com/docker-library/postgres/pull/1259
+#
+# Enable it for images which ignore `PGDATA` for new clusters, like Immich's since v19.
+# Ref: https://github.com/immich-app/base-images/blob/8d606bf960f065d20c1a7dd12cad90b805d99a55/postgres/immich-docker-entrypoint.sh#L32-L43
+postgres_data_relocate_nested_cluster_enabled: false
 postgres_bin_path: "{{ postgres_base_path }}/bin"
 
 postgres_uid: ""
@@ -268,7 +279,7 @@ postgres_container_gid: "{{ postgres_gid }}"
 # Controls whether the container will be started with a read-only filesystem.
 postgres_container_read_only_enabled: true
 
-# Controls whether the container will be started with dropped privileges (`--cap-drop=ALL`)
+# Controls whether the container (and the import container used when upgrading) will be started with dropped privileges (`--cap-drop=ALL`)
 postgres_container_cap_drop_all_enabled: true
 
 # Controls whether the host's /etc/passwd file is mounted (as read-only) into the container (at /etc/passwd).

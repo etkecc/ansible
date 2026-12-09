@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Verify the upgraded Immich Postgres cluster
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read PG_VERSION from the data path
+      ansible.builtin.slurp:
+        src: /postgres/data/PG_VERSION
+      register: postgres_verify_pg_version
+
+    - name: Check for a leftover nested cluster directory
+      ansible.builtin.stat:
+        path: /postgres/data/19
+      register: postgres_verify_nested
+
+    - name: Check for a leftover relocation staging path
+      ansible.builtin.stat:
+        path: /postgres/data-relocating-nested-cluster
+      register: postgres_verify_staging
+
+    - name: Read PG_VERSION from the auto-upgrade backup
+      ansible.builtin.slurp:
+        src: /postgres/data-auto-upgrade-backup/PG_VERSION
+      register: postgres_verify_backup_pg_version
+
+    - name: Query the server
+      ansible.builtin.command:
+        cmd: >-
+          /postgres/bin/cli-non-interactive -d immich -At -v ON_ERROR_STOP=1 -c "
+          SELECT current_setting('server_version_num')::int / 10000;
+          SHOW data_directory;
+          SELECT count(*) FROM molecule_items;
+          SELECT extversion FROM pg_extension WHERE extname = 'vchord';
+          SELECT count(*) FROM pg_indexes WHERE indexname = 'molecule_items_index';
+          "
+      register: postgres_verify_query
+      changed_when: false
+
+    - name: Assert the cluster was upgraded and sits directly in the data path
+      ansible.builtin.assert:
+        that:
+          - postgres_verify_pg_version.content | b64decode | trim == '19'
+          - not postgres_verify_nested.stat.exists
+          - not postgres_verify_staging.stat.exists
+          - postgres_verify_backup_pg_version.content | b64decode | trim == '18'
+          - postgres_verify_query.stdout_lines == ['19', '/data', '1000', '1.5.0', '1']
+        fail_msg: "Unexpected state: {{ postgres_verify_query.stdout_lines }}, nested directory exists: {{ postgres_verify_nested.stat.exists }}"
+
+- name: Verify the Postgres systemd service
+  ansible.builtin.import_playbook: verify_service.yml

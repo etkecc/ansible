@@ -1,0 +1,36 @@
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+# Run by side_effect.yml with `--tags=upgrade-postgres`.
+- name: Upgrade Postgres from v18 to v19
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    postgres_allowed_versions_custom: [18, 19]
+    postgres_dump_dir: /root/postgres-upgrade-dump
+  tasks:
+    # Owned by the postgres user, not by root (the container user), like an operator would likely create it.
+    # Reading the dump from it needs the import container to keep root's privileges.
+    - name: Ensure the dump directory exists
+      tags: [always]
+      ansible.builtin.file:
+        path: "{{ postgres_dump_dir }}"
+        state: directory
+        mode: "0700"
+        owner: "{{ postgres_uid }}"
+        group: "{{ postgres_gid }}"
+
+    - name: Include roles for the upgrade
+      tags: [always]
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+        - "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+      loop_control:
+        loop_var: role_name

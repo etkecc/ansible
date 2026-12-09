@@ -1,0 +1,192 @@
+# SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+# Moves a new cluster from a version-specific subdirectory (e.g. `data/19`) up into `postgres_data_path`,
+# where this role expects it (see `tasks/detect_existing_postgres_version.yml`).
+# The image is expected to run a cluster it finds directly in `PGDATA` in place.
+# See `postgres_data_relocate_nested_cluster_enabled` in `defaults/main.yml`.
+#
+# The cluster directory is renamed as a whole, through a staging path next to the data path:
+# `data/19` -> `data-relocating-nested-cluster`, then the empty `data` is removed, then the staging path becomes `data`.
+# If this gets interrupted, the next run finds the staging path and finishes the job.
+
+- name: Determine the staging path for relocating a nested Postgres cluster
+  ansible.builtin.set_fact:
+    postgres_relocate_nested_staging_path: "{{ postgres_data_path }}-relocating-nested-cluster"
+
+- name: Check for an interrupted relocation of a nested Postgres cluster
+  ansible.builtin.stat:
+    path: "{{ postgres_relocate_nested_staging_path }}"
+  register: postgres_relocate_nested_staging_stat
+
+- name: Check for the data path
+  ansible.builtin.stat:
+    path: "{{ postgres_data_path }}"
+  register: postgres_relocate_nested_data_path_stat
+
+- name: Check for a Postgres cluster directly in the data path
+  ansible.builtin.stat:
+    path: "{{ postgres_data_path }}/PG_VERSION"
+  register: postgres_relocate_nested_direct_stat
+
+- name: Fail if an interrupted relocation conflicts with a cluster in the data path
+  ansible.builtin.fail:
+    msg: >-
+      Found both a Postgres cluster in `{{ postgres_data_path }}` and a leftover `{{ postgres_relocate_nested_staging_path }}`
+      from an interrupted relocation. Keep the one you wish to use (as `{{ postgres_data_path }}`) and re-run the playbook.
+  when: postgres_relocate_nested_staging_stat.stat.exists and postgres_relocate_nested_direct_stat.stat.exists
+
+# An unfinished relocation (staging path present) normally leaves the data path absent or empty.
+# If Postgres was started meanwhile (e.g. after a reboot), the image may have initialized a new cluster there.
+- name: Find entries in the data path while a relocation is unfinished
+  when: postgres_relocate_nested_staging_stat.stat.exists and postgres_relocate_nested_data_path_stat.stat.isdir | default(false)
+  ansible.builtin.find:
+    paths: "{{ postgres_data_path }}"
+    file_type: any
+    hidden: true
+  register: postgres_relocate_nested_resume_entries
+
+- name: Fail if the data path is not empty while a relocation is unfinished
+  ansible.builtin.fail:
+    msg: >-
+      Found an unfinished relocation of a nested Postgres cluster (`{{ postgres_relocate_nested_staging_path }}`),
+      but `{{ postgres_data_path }}` is not empty ({{ postgres_relocate_nested_resume_entries.files | map(attribute='path') | join(', ') }}).
+      Your data is most likely in `{{ postgres_relocate_nested_staging_path }}`.
+      Stop Postgres, move the unwanted entries out of `{{ postgres_data_path }}` and re-run the playbook.
+  when: postgres_relocate_nested_resume_entries.files | default([]) | length > 0
+
+- name: Find nested Postgres clusters in the data path
+  when: >-
+    not postgres_relocate_nested_staging_stat.stat.exists
+    and postgres_relocate_nested_data_path_stat.stat.isdir | default(false)
+    and not postgres_relocate_nested_direct_stat.stat.exists
+  ansible.builtin.find:
+    paths: "{{ postgres_data_path }}"
+    patterns: PG_VERSION
+    recurse: true
+    depth: 2
+  register: postgres_relocate_nested_find
+
+- name: Relocate the nested Postgres cluster
+  when: postgres_relocate_nested_staging_stat.stat.exists or postgres_relocate_nested_find.files | default([]) | length > 0
+  block:
+    - name: Inspect the nested Postgres cluster
+      when: not postgres_relocate_nested_staging_stat.stat.exists
+      block:
+        - name: Fail if more than one nested Postgres cluster is found
+          ansible.builtin.fail:
+            msg: >-
+              Found more than one nested Postgres cluster in `{{ postgres_data_path }}`
+              ({{ postgres_relocate_nested_find.files | map(attribute='path') | map('dirname') | join(', ') }}).
+              Keep only the one you wish to use and re-run the playbook.
+          when: postgres_relocate_nested_find.files | length > 1
+
+        - name: Determine the nested Postgres cluster path
+          ansible.builtin.set_fact:
+            postgres_relocate_nested_path: "{{ postgres_relocate_nested_find.files[0].path | dirname }}"
+
+        - name: Find other entries in the data path
+          ansible.builtin.find:
+            paths: "{{ postgres_data_path }}"
+            file_type: any
+            hidden: true
+            excludes:
+              - "{{ postgres_relocate_nested_path | basename }}"
+          register: postgres_relocate_nested_other_entries
+
+        - name: Fail if the data path contains anything besides the nested Postgres cluster
+          ansible.builtin.fail:
+            msg: >-
+              Found a Postgres cluster in `{{ postgres_relocate_nested_path }}`, which needs to be moved to `{{ postgres_data_path }}`,
+              but the latter also contains other entries ({{ postgres_relocate_nested_other_entries.files | map(attribute='path') | join(', ') }}).
+              Clean them up and re-run the playbook.
+          when: postgres_relocate_nested_other_entries.files | length > 0
+
+    # Renaming is only atomic within one filesystem. A data path which is a mount point cannot be renamed or removed at all.
+    - name: Check the parent of the data path
+      ansible.builtin.stat:
+        path: "{{ postgres_data_path | dirname }}"
+      register: postgres_relocate_nested_parent_stat
+
+    - name: Fail if the data path is a mount point
+      ansible.builtin.fail:
+        msg: >-
+          `{{ postgres_data_path }}` is a mount point, so the nested Postgres cluster in it cannot be moved up by renaming directories.
+          Mount the volume elsewhere and point `postgres_data_path` to a subdirectory on it (holding the cluster files directly),
+          or move the files yourself while Postgres is stopped.
+      when:
+        - postgres_relocate_nested_data_path_stat.stat.exists
+        - postgres_relocate_nested_data_path_stat.stat.dev != postgres_relocate_nested_parent_stat.stat.dev
+
+    - name: Determine the Postgres service state before relocating the nested cluster
+      ansible.builtin.systemd_service:
+        name: "{{ postgres_identifier }}"
+      register: postgres_relocate_nested_service_state
+
+    - name: Determine whether Postgres is running before relocating the nested cluster
+      ansible.builtin.set_fact:
+        postgres_relocate_nested_service_loaded: "{{ postgres_relocate_nested_service_state.status.LoadState | default('not-found') != 'not-found' }}"
+        postgres_relocate_nested_service_running: "{{ postgres_relocate_nested_service_state.status.ActiveState | default('inactive') in ['active', 'activating'] }}"
+
+    # A cluster the image has just created may still be initializing. Stopping it midway would leave an incomplete cluster.
+    # Like the systemd service's readiness check, this goes over TCP, which only succeeds once initialization is done.
+    - name: Wait for Postgres to finish initializing before relocating the nested cluster
+      when: postgres_relocate_nested_service_running | bool
+      ansible.builtin.command:
+        cmd: >-
+          {{ devture_systemd_docker_base_host_command_docker }} exec {{ postgres_identifier }}
+          pg_isready --quiet --host=127.0.0.1 --port=5432
+          --username={{ postgres_connection_username }} --dbname={{ postgres_db_name }}
+      register: postgres_relocate_nested_ready_result
+      until: postgres_relocate_nested_ready_result.rc == 0
+      retries: 60
+      delay: 5
+      changed_when: false
+
+    - name: Ensure Postgres is stopped before relocating the nested cluster
+      when: postgres_relocate_nested_service_loaded | bool
+      ansible.builtin.service:
+        name: "{{ postgres_identifier }}"
+        state: stopped
+
+    - name: Move the nested Postgres cluster to the staging path
+      when: not postgres_relocate_nested_staging_stat.stat.exists
+      ansible.builtin.command:
+        cmd: "mv -T {{ postgres_relocate_nested_path | quote }} {{ postgres_relocate_nested_staging_path | quote }}"
+      changed_when: true
+
+    # `rmdir` rather than `file: state=absent`, so that leftovers make this fail instead of being deleted.
+    - name: Remove the empty data path
+      ansible.builtin.command:
+        cmd: "rmdir {{ postgres_data_path | quote }}"
+        removes: "{{ postgres_data_path }}"
+
+    - name: Move the Postgres cluster from the staging path to the data path
+      ansible.builtin.command:
+        cmd: "mv -T {{ postgres_relocate_nested_staging_path | quote }} {{ postgres_data_path | quote }}"
+      changed_when: true
+
+    # Restarting after an interrupted relocation too (when the service was stopped by it), if the service is enabled.
+    - name: Ensure Postgres is started again after relocating the nested cluster
+      when: >-
+        postgres_relocate_nested_service_running | bool
+        or (postgres_relocate_nested_staging_stat.stat.exists and postgres_relocate_nested_service_state.status.UnitFileState | default('') == 'enabled')
+      ansible.builtin.service:
+        name: "{{ postgres_identifier }}"
+        state: started
+      register: postgres_relocate_nested_started_result
+
+    - name: Wait for Postgres to accept connections after relocating the nested cluster
+      when: postgres_relocate_nested_started_result is changed
+      ansible.builtin.command:
+        cmd: >-
+          {{ devture_systemd_docker_base_host_command_docker }} exec {{ postgres_identifier }}
+          pg_isready --quiet --host=127.0.0.1 --port=5432
+          --username={{ postgres_connection_username }} --dbname={{ postgres_db_name }}
+      register: postgres_relocate_nested_ready_after_result
+      until: postgres_relocate_nested_ready_after_result.rc == 0
+      retries: 60
+      delay: 5
+      changed_when: false

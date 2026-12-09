@@ -17,6 +17,15 @@
   delegate_to: 127.0.0.1
   become: false
 
+# Starting Postgres may have just initialized a new cluster, which some images put in a subdirectory.
+- name: Relocate a nested Postgres cluster, if one was initialized in a subdirectory
+  when: postgres_data_relocate_nested_cluster_enabled | bool
+  ansible.builtin.include_tasks:
+    file: "{{ role_path }}/tasks/util/relocate_nested_data_directory.yml"
+    apply:
+      tags:
+        - always
+
 - name: Detect managed databases with invalid fields
   ansible.builtin.set_fact:
     postgres_managed_databases_with_missing_keys: >-
