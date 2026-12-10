@@ -14,6 +14,7 @@
 * [Grafana](https://github.com/grafana/grafana): [13.0.2](https://github.com/grafana/grafana/releases/tag/v13.0.2) ⇾ [13.4.0](https://github.com/grafana/grafana/releases/tag/v13.4.0)
 * [Image](https://github.com/etkecc/borgmatic): 1.4.5-2.2.0 ⇾ 1.4.5-2.2.2
 * [Jitsi](https://github.com/jitsi/docker-jitsi-meet): [stable-11509](https://github.com/jitsi/docker-jitsi-meet/releases/tag/stable-11509) ⇾ [stable-11509-2](https://github.com/jitsi/docker-jitsi-meet/releases/tag/stable-11509-2)
+* [Livekit JWT Service](https://github.com/element-hq/lk-jwt-service): [0.10.0](https://github.com/element-hq/lk-jwt-service/releases/tag/v0.10.0) ⇾ [0.11.0](https://github.com/element-hq/lk-jwt-service/releases/tag/v0.11.0)
 * [Ntfy](https://github.com/binwiederhier/ntfy): [v2.38.3](https://github.com/binwiederhier/ntfy/releases/tag/v2.38.3) ⇾ [v2.38.4](https://github.com/binwiederhier/ntfy/releases/tag/v2.38.4)
 * [Peertube](https://github.com/Chocobozzz/PeerTube): [v8.3.2](https://github.com/Chocobozzz/PeerTube/releases/tag/v8.3.2) ⇾ [v9.0.0](https://github.com/Chocobozzz/PeerTube/releases/tag/v9.0.0)
 * [Postgres Container Image V19](https://github.com/postgres/postgres): 19.0 _new_

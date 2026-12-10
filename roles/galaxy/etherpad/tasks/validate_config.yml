@@ -40,6 +40,12 @@
     - etherpad_uid
     - etherpad_gid
 
+- name: Fail if Etherpad architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ etherpad_architecture }}`) which is not currently supported.
+  when: "etherpad_architecture not in ['amd64', 'arm64']"
+
 - name: Fail if the Etherpad users variables are not lists
   ansible.builtin.fail:
     msg: >-
