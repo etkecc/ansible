@@ -21,7 +21,9 @@ cinny_base_path: "/{{ cinny_identifier }}"
 cinny_config_path: "{{ cinny_base_path }}/config"
 
 # renovate: datasource=docker depName=ajbura/cinny versioning=semver
-cinny_version: v5.0.1
+cinny_version: v5.0.2
+
+cinny_architecture: amd64
 
 cinny_uid: ""
 cinny_gid: ""

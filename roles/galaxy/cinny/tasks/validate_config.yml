@@ -24,6 +24,12 @@
     - cinny_gid
     - cinny_default_hs_url
 
+- name: Fail if Cinny architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ cinny_architecture }}`) which is not currently supported.
+  when: "cinny_architecture not in ['amd64', 'arm64']"
+
 - name: Run if Traefik is enabled
   when: cinny_container_labels_traefik_enabled | bool
   block:

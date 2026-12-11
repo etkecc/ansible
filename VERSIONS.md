@@ -3,7 +3,7 @@
 * Baibot: v2026.12.09.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
-* Cinny: v5.0.1
+* Cinny: v5.0.2
 * Container Socket Proxy: 3.4
 * Coturn: 4.19.2
 * Discord Bridge: v0.7.7
@@ -66,11 +66,11 @@
 * Static Files: 2.44.3
 * Steam Bridge: 1.5.0
 * Sygnal: v0.17.0
-* Synapse: v1.166.0
+* Synapse: v1.167.0
 * Synapse Auto Compressor: v0.0.3
 * Synapse Compress State: v0.0.3
 * Synapse HTTP Antispam: v0.5.1
-* Synapse Reverse Proxy Companion: 1.31.10-alpine
+* Synapse Reverse Proxy Companion: 1.31.11-alpine
 * Synapse S3 Storage Provider: 1.7.0
 * Telegram Bridge: v0.2611.0
 * Traefik: v3.8.1
@@ -78,7 +78,7 @@
 * Traefik Proxy Protocol: 1
 * Twitter Bridge: v0.2609.0
 * Uptime Kuma: 2.5.13
-* Valkey: 9.2.1
+* Valkey: 9.2.2
 * Vaultwarden: 1.37.5
 * Wg Easy: 15.5.0
 * WhatsApp Bridge: v0.2611.0

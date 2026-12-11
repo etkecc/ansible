@@ -15,7 +15,9 @@ valkey_data_path: "{{ valkey_base_path }}/data"
 valkey_run_path: "{{ valkey_base_path }}/run"
 
 # renovate: datasource=docker depName=valkey/valkey versioning=semver
-valkey_version: 9.2.1
+valkey_version: 9.2.2
+
+valkey_architecture: amd64
 
 valkey_uid: ""
 valkey_gid: ""
@@ -116,8 +118,6 @@ valkey_container_cleanup_command: |
   exit 1
 
 valkey_connection_password: ""
-
-valkey_architecture: amd64
 
 # The strict memory allocation can cause Valkey's background saving to fail with a fork() error
 # https://valkey.io/docs/topics/faq/#background-saving-fails-with-a-fork-error-on-linux
