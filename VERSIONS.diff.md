@@ -7,6 +7,7 @@
 ### Component Updates
 
 * [Cinny](https://github.com/ajbura/cinny): [v5.0.1](https://github.com/ajbura/cinny/releases/tag/v5.0.1) ⇾ [v5.0.2](https://github.com/ajbura/cinny/releases/tag/v5.0.2)
+* [Gotosocial](https://codeberg.org/superseriousbusiness/gotosocial): 0.22.3 ⇾ 0.22.6
 * [Synapse](https://github.com/element-hq/synapse): [v1.166.0](https://github.com/element-hq/synapse/releases/tag/v1.166.0) ⇾ [v1.167.0](https://github.com/element-hq/synapse/releases/tag/v1.167.0)
 * [Synapse Reverse Proxy Companion](https://github.com/element-hq/synapse): 1.31.10-alpine ⇾ 1.31.11-alpine
 * [Valkey](https://github.com/valkey-io/valkey): [9.2.1](https://github.com/valkey-io/valkey/releases/tag/9.2.1) ⇾ [9.2.2](https://github.com/valkey-io/valkey/releases/tag/9.2.2)
