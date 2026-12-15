@@ -13,7 +13,7 @@ traefik.enable=true
 traefik.docker.network={{ wg_easy_container_labels_traefik_docker_network }}
 {% endif %}
 
-{% set middlewares = [] %}
+{% set middlewares = wg_easy_container_labels_traefik_middlewares %}
 
 {% if wg_easy_container_labels_traefik_path_prefix != '/' %}
 traefik.http.middlewares.{{ wg_easy_identifier }}-slashless-redirect.redirectregex.regex=^(https?)://([^/]+){{ wg_easy_container_labels_traefik_path_prefix | quote }}$

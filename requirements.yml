@@ -20,7 +20,7 @@
   version: v2.3.6-2
   name: miniflux
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-peertube.git
-  version: v9.0.0-0
+  version: v9.0.1-0
   name: peertube
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-radicale.git
   version: v3.9.3.1-1
@@ -41,5 +41,5 @@
   version: v1.37.5-7
   name: vaultwarden
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-wg-easy.git
-  version: v15.5.0-8
+  version: v15.5.0-9
   name: wg_easy

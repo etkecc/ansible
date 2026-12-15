@@ -23,3 +23,9 @@
   when: "lookup('vars', item, default='') | string | length == 0"
   with_items:
     - container_socket_proxy_gid
+
+- name: Fail if container-socket-proxy architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ container_socket_proxy_architecture }}`) which is not currently supported.
+  when: "container_socket_proxy_architecture not in ['amd64', 'arm32', 'arm64', 'i386', 'ppc64le', 's390x']"

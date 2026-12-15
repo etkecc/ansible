@@ -116,6 +116,17 @@ wg_easy_container_labels_traefik_entrypoints: web-secure
 wg_easy_container_labels_traefik_tls: "{{ wg_easy_container_labels_traefik_entrypoints != 'web' }}"
 wg_easy_container_labels_traefik_tls_certResolver: default  # noqa var-naming
 
+# Controls which additional Traefik middlewares to attach to the main router, in order. They run before the role's own ones.
+# They need to be defined elsewhere (e.g. in `wg_easy_container_labels_additional_labels_custom`, or by Traefik's File provider).
+# To add your own middlewares, use `wg_easy_container_labels_traefik_middlewares_custom`
+#
+# Example:
+# wg_easy_container_labels_traefik_middlewares_custom:
+#   - my-ratelimit@file
+wg_easy_container_labels_traefik_middlewares: "{{ wg_easy_container_labels_traefik_middlewares_auto + wg_easy_container_labels_traefik_middlewares_custom }}"
+wg_easy_container_labels_traefik_middlewares_auto: []
+wg_easy_container_labels_traefik_middlewares_custom: []
+
 # Controls if labels are added to expose the Prometheus metrics publicly.
 wg_easy_container_labels_traefik_metrics_enabled: false
 wg_easy_container_labels_traefik_metrics_hostname: "{{ wg_easy_hostname }}"

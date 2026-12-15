@@ -9,8 +9,8 @@
 * Discord Bridge: v0.7.7
 * Draupnir: v3.2.0
 * Element: v1.12.36
-* Etherpad: 3.3.24
-* Exim Relay: 4.100.2-r0-0
+* Etherpad: 3.3.26
+* Exim Relay: 4.100.3-r0-2
 * Firezone: 0.7.36
 * Fluffychat: v2.11.6
 * Google Chat Bridge: v0.5.2
@@ -39,7 +39,7 @@
 * Meta Messenger Bridge: v0.2611.0
 * Miniflux: 2.3.6
 * Ntfy: v2.38.4
-* Peertube: v9.0.0
+* Peertube: v9.0.1
 * Postgres Container Image V10: 10.23
 * Postgres Container Image V11: 11.22
 * Postgres Container Image V12: 12.22

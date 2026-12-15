@@ -19,7 +19,7 @@ exim_relay_uid: ''
 exim_relay_gid: ''
 
 # renovate: datasource=docker depName=ghcr.io/devture/exim-relay versioning=loose
-exim_relay_version: 4.100.2-r0-0
+exim_relay_version: 4.100.3-r0-2
 
 exim_relay_container_image_self_build: false
 exim_relay_container_image_self_build_repo: "https://github.com/devture/exim-relay"
@@ -134,6 +134,18 @@ exim_relay_relay_auth_password: ""
 # To allow relaying from everywhere, use a value of `["*"]`.
 # As long as exim is not exposed outside of the container network (which it isn't by default), allowing relaying from everywhere is also safe.
 exim_relay_relay_from_hosts: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]
+
+# Controls the `DNS_IPV4_LOOKUP` environment variable, which specifies a list of hostnames
+# for which to only look up IPv4 (`A`) addresses, skipping IPv6 (`AAAA`) ones.
+#
+# To skip IPv6 addresses for all hosts, use a value of `["*"]`.
+# To look up both IPv6 and IPv4 addresses for all hosts, use a value of `[]`.
+#
+# By default, we skip IPv6 addresses for all hosts if IPv6 is not enabled for container networks (see `devture_systemd_docker_base_ipv6_enabled`).
+# We don't do this when using the `host` network or additional networks, because the container may have IPv6 connectivity through them.
+#
+# Entries match mail server hostnames (the relay host or `MX` hosts), not necessarily the domain of the recipient's email address.
+exim_relay_dns_ipv4_lookup: "{{ ['*'] if (not devture_systemd_docker_base_ipv6_enabled and exim_relay_container_network != 'host' and exim_relay_container_additional_networks | length == 0) else [] }}"
 
 # exim_relay_restart_necessary controls whether the exim-relay systemd
 # service will be restarted (when true) or merely started (when false) by the

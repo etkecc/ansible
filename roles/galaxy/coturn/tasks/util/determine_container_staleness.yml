@@ -58,7 +58,7 @@
       register: coturn_container_staleness_file_stat_results
       loop:
         - "{{ coturn_base_path }}/env"
-        - "{{ coturn_base_path }}/labels"
+        - "{{ coturn_config_path }}"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ coturn_identifier }}.service"
 
 - name: Determine whether coturn container is stale

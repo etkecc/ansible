@@ -33,6 +33,12 @@
     - { "name": "coturn_lt_cred_mech_password", when: "{{ coturn_authentication_method == 'lt-cred-mech' }}" }
     - { "name": "coturn_turn_external_ip_address_auto_detection_echoip_service_url", when: "{{ coturn_turn_external_ip_address_auto_detection_enabled }}" }
 
+- name: Fail if coturn architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ coturn_architecture }}`) which is not currently supported.
+  when: "coturn_architecture not in ['amd64', 'arm32', 'arm64', 'i386', 'ppc64le', 's390x']"
+
 - name: Fail if coturn_authentication_method is invalid
   ansible.builtin.fail:
     msg: >-
