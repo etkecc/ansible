@@ -1,6 +1,16 @@
 ## {{ ansible_managed }}
 
+{# A Match-free extension is placed before the role's own directives so that it
+   can override them: sshd uses the first value it reads for most keywords. An
+   extension that contains Match is placed at the end instead, because a Match
+   block at the top would capture every role directive that follows it. #}
+{% set system_security_ssh_extension_has_match = system_security_ssh_extension.splitlines() | select('match', '(?i)^\\s*Match\\b') | list | length > 0 %}
+{% if system_security_ssh_extension and not system_security_ssh_extension_has_match %}
+{{ system_security_ssh_extension }}
+{% endif %}
+
 AcceptEnv {{ system_security_ssh_accept_env }}
+AllowAgentForwarding {{ 'yes' if system_security_ssh_allow_agent_forwarding|bool else 'no' }}
 AllowStreamLocalForwarding {{ 'yes' if system_security_ssh_allow_streamlocal_forwarding|bool else 'no' }}
 AllowTcpForwarding {{ 'yes' if system_security_ssh_allow_tcp_forwarding|bool else 'no' }}
 AuthorizedKeysFile	{{ system_security_ssh_authorized_keys_file }}
@@ -16,9 +26,9 @@ PerSourceMaxStartups {{ system_security_ssh_per_source_max_startups | int }}
 {% endif %}
 PasswordAuthentication {{ 'yes' if system_security_ssh_password_authentication|bool else 'no' }}
 
-MACs {{ system_security_ssh_macs }}
-KexAlgorithms {{ system_security_ssh_kex_algorithms }}
-HostKeyAlgorithms {{ system_security_ssh_host_key_algorithms }}
+MACs {{ system_security_ssh_macs_effective }}
+KexAlgorithms {{ system_security_ssh_kex_algorithms_effective }}
+HostKeyAlgorithms {{ system_security_ssh_host_key_algorithms_effective }}
 
 PermitEmptyPasswords {{ 'yes' if system_security_ssh_permit_empty_passwords|bool else 'no' }}
 {% if system_security_ssh_permit_root_login_raw %}
@@ -36,5 +46,7 @@ Subsystem	sftp	{{ system_security_ssh_subsystem_sftp_path }}
 UseDNS {{ 'yes' if system_security_ssh_use_dns|bool else 'no' }}
 UsePAM {{ 'yes' if system_security_ssh_use_pam|bool else 'no' }}
 X11Forwarding {{ 'yes' if system_security_ssh_x11_forwarding|bool else 'no' }}
+{% if system_security_ssh_extension and system_security_ssh_extension_has_match %}
 
 {{ system_security_ssh_extension }}
+{% endif %}

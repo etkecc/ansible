@@ -140,7 +140,7 @@
               it instead of replacing it.
             success_msg: "sshd accepts exactly {{ ssh_molecule_accepted | join(', ') }}"
 
-        # Both of these default to false in the role and to yes in the stock
+        # All of these default to false in the role and to yes in the stock
         # configuration, and this scenario turns them on. A template that
         # hardcoded the hardened answer would pass an assertion that only ever
         # checked for "no".
@@ -151,16 +151,60 @@
             that:
               - "'x11forwarding yes' in ssh_molecule_effective"
               - "'allowtcpforwarding yes' in ssh_molecule_effective"
+              - "'allowagentforwarding yes' in ssh_molecule_effective"
               - not ssh_role_defaults.system_security_ssh_x11_forwarding | bool
               - not ssh_role_defaults.system_security_ssh_allow_tcp_forwarding | bool
+              - not ssh_role_defaults.system_security_ssh_allow_agent_forwarding | bool
             fail_msg: >-
-              X11Forwarding and AllowTcpForwarding are meant to follow their variables, which this
-              scenario sets to true against role defaults of
-              {{ ssh_role_defaults.system_security_ssh_x11_forwarding }} and
-              {{ ssh_role_defaults.system_security_ssh_allow_tcp_forwarding }}. sshd disagrees.
+              X11Forwarding, AllowTcpForwarding or AllowAgentForwarding do not follow their
+              variables. This scenario sets all three to true against role defaults of
+              {{ ssh_role_defaults.system_security_ssh_x11_forwarding }},
+              {{ ssh_role_defaults.system_security_ssh_allow_tcp_forwarding }} and
+              {{ ssh_role_defaults.system_security_ssh_allow_agent_forwarding }}. sshd disagrees.
             success_msg: >-
-              X11Forwarding and AllowTcpForwarding are on, which is the opposite of the role's
-              defaults - the template consults the variables rather than hardcoding the hardened answer
+              X11Forwarding, AllowTcpForwarding and AllowAgentForwarding are on, which is the
+              opposite of the role's defaults - the template consults the variables rather than
+              hardcoding the hardened answer
+
+        # The role computes an allow-list from `ssh -Q` and renders it. These
+        # assertions read the effective lists back out of sshd, so a directive
+        # that sshd ignored or overrode cannot pass.
+        - name: Read the key exchange algorithms this build supports
+          ansible.builtin.command:
+            cmd: ssh -Q KexAlgorithms
+          register: ssh_molecule_supported_kex
+          changed_when: false
+          failed_when: false
+
+        - name: Assert that the crypto policy is an allow-list without legacy algorithms
+          vars:
+            ssh_molecule_effective: "{{ ssh_molecule_effective_config.stdout_lines }}"
+            ssh_molecule_kex: >-
+              {{ ssh_molecule_effective | select('match', '^kexalgorithms ') | first | regex_replace('^kexalgorithms ', '') }}
+            ssh_molecule_macs: >-
+              {{ ssh_molecule_effective | select('match', '^macs ') | first | regex_replace('^macs ', '') }}
+            ssh_molecule_hostkeys: >-
+              {{ ssh_molecule_effective | select('match', '^hostkeyalgorithms ') | first | regex_replace('^hostkeyalgorithms ', '') }}
+            ssh_molecule_supported_kex_text: "{{ ssh_molecule_supported_kex.stdout_lines | default([]) | join(',') }}"
+          ansible.builtin.assert:
+            that:
+              - "'hmac-sha1' not in ssh_molecule_macs"
+              - "'umac-128-etm@openssh.com' in ssh_molecule_macs"
+              - "'diffie-hellman-group14-sha256' not in ssh_molecule_kex"
+              - "'curve25519-sha256' in ssh_molecule_kex"
+              - >-
+                ('sntrup761x25519' not in ssh_molecule_supported_kex_text and 'mlkem768x25519' not in ssh_molecule_supported_kex_text)
+                or 'sntrup761x25519' in ssh_molecule_kex
+                or 'mlkem768x25519' in ssh_molecule_kex
+              - "'ssh-rsa' not in ssh_molecule_hostkeys"
+              - "'ssh-ed25519' in ssh_molecule_hostkeys"
+            fail_msg: >-
+              The effective crypto policy is not the allow-list the role computes. sshd reports
+              KEX {{ ssh_molecule_kex }}, MACs {{ ssh_molecule_macs }} and host keys
+              {{ ssh_molecule_hostkeys }}.
+            success_msg: >-
+              KEX {{ ssh_molecule_kex }}, MACs {{ ssh_molecule_macs }} and host keys
+              {{ ssh_molecule_hostkeys }} are the computed allow-list
 
         # `system_security_ssh_password_authentication` is derived from the older
         # `system_security_ssh_passwordauth`, and only the old name is set in this
@@ -203,20 +247,20 @@
               PermitRootLogin is {{ system_security_ssh_permit_root_login_raw }}: the raw override
               won over the boolean, which said {{ system_security_ssh_rootlogin }}
 
-        # The extension is a multi-line block appended verbatim at the end of the
-        # file. Both of its lines have to arrive, so that a template rendering
-        # only the first one would be caught.
+        # The extension is a multi-line block inserted verbatim before the
+        # role's own directives. Both of its lines have to arrive, so that a
+        # template rendering only the first one would be caught.
         - name: Assert that both lines of the free-form extension reached sshd
           vars:
             ssh_molecule_effective: "{{ ssh_molecule_effective_config.stdout_lines }}"
           ansible.builtin.assert:
             that:
               - "'banner ' ~ ssh_molecule_banner_path in ssh_molecule_effective"
-              - "'allowagentforwarding no' in ssh_molecule_effective"
+              - "'maxsessions 4' in ssh_molecule_effective"
             fail_msg: >-
               sshd did not pick up both directives from `system_security_ssh_extension`. It reports
               banner {{ ssh_molecule_effective | select('match', '^banner ') | join(', ') }} and
-              {{ ssh_molecule_effective | select('match', '^allowagentforwarding ') | join(', ') }}.
+              {{ ssh_molecule_effective | select('match', '^maxsessions ') | join(', ') }}.
             success_msg: "Both directives from `system_security_ssh_extension` are in effect"
 
         ########################################################################

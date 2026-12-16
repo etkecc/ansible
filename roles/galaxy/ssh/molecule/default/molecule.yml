@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2026 Slavi Pantaleev
+# SPDX-FileCopyrightText: 2026 Aine <https://etke.cc>
 #
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
@@ -60,7 +61,7 @@ provisioner:
         # proves the stock file was replaced rather than merely appended to.
         system_security_ssh_accept_env: 'LANG LC_MOLECULE_*'
 
-        # The role's default is '.ssh/authorized_keys /var/ssh/%u'.
+        # The role's default is '.ssh/authorized_keys'.
         system_security_ssh_authorized_keys_file: '.ssh/authorized_keys /etc/ssh/molecule-keys/%u'
 
         # Both default to false in the role and to yes in the stock
@@ -69,6 +70,7 @@ provisioner:
         # the safe direction would not notice.
         system_security_ssh_x11_forwarding: true
         system_security_ssh_allow_tcp_forwarding: true
+        system_security_ssh_allow_agent_forwarding: true
 
         # The backward-compatibility chain. `system_security_ssh_password_authentication`
         # is not set here on purpose: the role derives it from this old variable
@@ -90,12 +92,12 @@ provisioner:
         system_security_ssh_rootlogin: false
         system_security_ssh_permit_root_login_raw: 'forced-commands-only'
 
-        # Free-form configuration appended at the end of the file. Two
-        # directives, so that a template which rendered only the first line of a
-        # multi-line value would be caught.
+        # Free-form configuration inserted before the role's own directives.
+        # Two directives, so that a template which rendered only the first line
+        # of a multi-line value would be caught.
         system_security_ssh_extension: |
           Banner /etc/ssh/molecule-banner
-          AllowAgentForwarding no
+          MaxSessions 4
 
         # Keys the role is told to add and to revoke. The third one is never
         # mentioned to the role: it is seeded by prepare.yml and has to survive,

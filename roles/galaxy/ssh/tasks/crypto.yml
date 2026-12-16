@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 Aine <https://etke.cc>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+---
+# Debian, Ubuntu, Arch and EL build the OpenSSH client and server from the same
+# source, so `ssh -Q` is a reliable description of what this host's sshd can
+# offer. The fallbacks below are the subset that every supported 8.x build
+# implements, so a host without a usable client still gets a valid policy.
+- name: Query supported key exchange algorithms
+  when: system_security_ssh_kex_algorithms | length == 0
+  ansible.builtin.command:
+    cmd: ssh -Q KexAlgorithms
+  register: system_security_ssh_supported_kex
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Query supported host key algorithms
+  when: system_security_ssh_host_key_algorithms | length == 0
+  ansible.builtin.command:
+    cmd: ssh -Q HostKeyAlgorithms
+  register: system_security_ssh_supported_hostkeys
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Query supported MAC algorithms
+  when: system_security_ssh_macs | length == 0
+  ansible.builtin.command:
+    cmd: ssh -Q MACs
+  register: system_security_ssh_supported_macs
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Build the effective crypto policy
+  ansible.builtin.set_fact:
+    system_security_ssh_kex_algorithms_effective: >-
+      {{ system_security_ssh_kex_algorithms
+         if system_security_ssh_kex_algorithms | length > 0
+         else (
+           system_security_ssh_kex_algorithms_preferred.split(',')
+           | select('in', system_security_ssh_supported_kex.stdout_lines | default([]))
+           | join(',')
+           if system_security_ssh_supported_kex.rc | default(1) == 0
+           else system_security_ssh_kex_algorithms_fallback
+         ) }}
+    system_security_ssh_host_key_algorithms_effective: >-
+      {{ system_security_ssh_host_key_algorithms
+         if system_security_ssh_host_key_algorithms | length > 0
+         else (
+           system_security_ssh_host_key_algorithms_preferred.split(',')
+           | select('in', system_security_ssh_supported_hostkeys.stdout_lines | default([]))
+           | join(',')
+           if system_security_ssh_supported_hostkeys.rc | default(1) == 0
+           else system_security_ssh_host_key_algorithms_fallback
+         ) }}
+    system_security_ssh_macs_effective: >-
+      {{ system_security_ssh_macs
+         if system_security_ssh_macs | length > 0
+         else (
+           system_security_ssh_macs_preferred.split(',')
+           | select('in', system_security_ssh_supported_macs.stdout_lines | default([]))
+           | join(',')
+           if system_security_ssh_supported_macs.rc | default(1) == 0
+           else system_security_ssh_macs_fallback
+         ) }}
+
+- name: Warn when no post-quantum key exchange is available
+  ansible.builtin.debug:
+    msg: >-
+      The effective SSH configuration does not offer a post-quantum hybrid key
+      exchange. Upgrade to OpenSSH 8.5 or newer for
+      sntrup761x25519-sha512@openssh.com, or 9.9 or newer for
+      mlkem768x25519-sha256, so recorded sessions are not exposed to future
+      decryption.
+  when:
+    - system_security_ssh_kex_algorithms_effective is not search('mlkem|sntrup')
+    # A deny-list, append or prepend rule is not a concrete list, so the role
+    # cannot tell from the string alone whether the result is PQ-capable.
+    - system_security_ssh_kex_algorithms_effective[0] not in '-+^'
+
+- name: Assert that the computed crypto policy is not empty
+  ansible.builtin.assert:
+    that:
+      - system_security_ssh_kex_algorithms_effective | length > 0
+      - system_security_ssh_host_key_algorithms_effective | length > 0
+      - system_security_ssh_macs_effective | length > 0
+    fail_msg: >-
+      The role computed an empty SSH crypto policy. This usually means `ssh -Q`
+      could not be run on the host. Set system_security_ssh_kex_algorithms,
+      system_security_ssh_host_key_algorithms and system_security_ssh_macs
+      explicitly, or fix the OpenSSH client installation.

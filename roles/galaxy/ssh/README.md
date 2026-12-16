@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2023-2026 Aine <aine@etke.cc>
+SPDX-FileCopyrightText: 2023-2026 Aine <https://etke.cc>
 SPDX-FileCopyrightText: 2025 QEDeD
 SPDX-FileCopyrightText: 2026 Slavi Pantaleev
 
@@ -115,6 +115,11 @@ These options are **disabled by default** to reduce attack surface.
 
   * Controls `AllowStreamLocalForwarding`.
 
+* `system_security_ssh_allow_agent_forwarding` (bool, default: `false`)
+
+  * Controls `AllowAgentForwarding`.
+  * Keep this off unless a workflow needs agent forwarding. A compromised server can use a forwarded agent to reach other hosts the key opens.
+
 * `system_security_ssh_gateway_ports` (bool, default: `false`)
 
   * Controls `GatewayPorts`.
@@ -151,19 +156,26 @@ These options are **disabled by default** to reduce attack surface.
 
 ## Crypto & protocol hardening
 
-* `system_security_ssh_macs` (string)
+The three crypto variables default to an empty string, which means **auto**. On every run the role asks the host's OpenSSH client which algorithms it supports (`ssh -Q KexAlgorithms`, `ssh -Q HostKeyAlgorithms`, `ssh -Q MACs`) and renders an allow-list from the preferred set. Names the host does not implement are dropped before `sshd_config` is written, so the same defaults work on OpenSSH 8.x, 9.x and 10.x without per-host tuning.
 
-  * MAC algorithms configuration.
+* `system_security_ssh_macs` (string, default: `''`)
 
-* `system_security_ssh_kex_algorithms` (string)
+  * MAC algorithms. Auto keeps only `umac-128-etm@openssh.com`, `hmac-sha2-512-etm@openssh.com` and `hmac-sha2-256-etm@openssh.com`.
 
-  * Key exchange algorithms configuration.
+* `system_security_ssh_kex_algorithms` (string, default: `''`)
 
-* `system_security_ssh_host_key_algorithms` (string)
+  * Key exchange algorithms. Auto puts post-quantum hybrids first: `mlkem768x25519-sha256` and the other ML-KEM hybrids on 9.9+, `sntrup761x25519-sha512` and its `@openssh.com` name on 8.5+, then `curve25519-sha256` and the finite-field group16/group18 fallbacks.
+  * The server can only offer these. The client's own preference still decides which one is negotiated, so an old client that prefers `curve25519-sha256` will still pick it. To force post-quantum on a controlled fleet, set an explicit list with only the hybrids you want.
+  * Hosts older than OpenSSH 8.5 have no post-quantum KEX. The role warns when the effective list contains neither `mlkem` nor `sntrup`.
 
-  * Host key algorithms configuration.
+* `system_security_ssh_host_key_algorithms` (string, default: `''`)
 
-> Defaults intentionally disable weaker or legacy algorithms.
+  * Host key algorithms. Auto prefers `ssh-mldsa44-ed25519` and its certificate form when the build reports them (OpenSSH 10.6+), then Ed25519, RSA-SHA2 and ECDSA, including their certificate forms. `ssh-rsa` (SHA-1) is never included.
+  * A setting is only useful if the host has the matching host key. Debian's OpenSSH 10.6 package generates `/etc/ssh/ssh_host_mldsa44_ed25519_key` by default, and `ssh-keygen -A` creates it on builds that support it.
+
+Set any of the three variables to a comma-separated list to replace the computed policy. A list that starts with `-` keeps the old deny-list behaviour and subtracts from the build's defaults instead. The rendered file is still checked with `sshd -t` before it replaces the live one, so an explicit list with an algorithm this build does not implement fails the run safely.
+
+> The role configures `sshd`; it does not install or upgrade OpenSSH. Keep the package current with your normal OS update process.
 
 ---
 
@@ -189,9 +201,10 @@ This role can **add and revoke SSH public keys** automatically.
     system_security_ssh_authorizedkeys: "{{ system_security_ssh_authorizedkeys_auto + system_security_ssh_authorizedkeys_host }}"
     ```
 
-* `system_security_ssh_authorized_keys_file` (string)
+* `system_security_ssh_authorized_keys_file` (string, default: `'.ssh/authorized_keys'`)
 
   * Controls the `AuthorizedKeysFile` path.
+  * Additional absolute paths are allowed by sshd, but the role does not create them or set their permissions. Add one only when another role owns it.
 
 ### Unauthorized (revoked) keys
 
@@ -222,6 +235,8 @@ This role can **add and revoke SSH public keys** automatically.
 * `system_security_ssh_extension` (string, default: `''`)
 
   * Allows injecting **additional raw sshd configuration** lines.
+  * A block without a `Match` line is placed **before** the role's own directives, so a keyword set here wins over the role's default: sshd uses the first value it reads for most keywords.
+  * A block that contains a `Match` line is placed at the **end** instead. A `Match` block at the top would capture every role directive that follows it. Use this form for per-user or per-group overrides, and set the matching role variable for global changes.
 
 Example:
 

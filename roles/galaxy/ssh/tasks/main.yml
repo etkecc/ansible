@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023-2026 Aine <aine@etke.cc>
+# SPDX-FileCopyrightText: 2023-2026 Aine <https://etke.cc>
 # SPDX-FileCopyrightText: 2025 QEDeD
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -44,6 +44,22 @@
     - /var/run/sshd
     - /run/sshd
   ignore_errors: true
+
+- name: Determine SSH crypto policy
+  tags:
+    - setup-all
+    - setup-ssh
+    - install-all
+    - install-ssh
+  when: system_security_ssh_enabled | bool
+  ansible.builtin.include_tasks:
+    file: crypto.yml
+    apply:
+      tags:
+        - setup-all
+        - setup-ssh
+        - install-all
+        - install-ssh
 
 - name: Enforce sshd config
   tags:

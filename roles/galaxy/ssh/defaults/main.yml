@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2023-2026 Aine <aine@etke.cc>
+# SPDX-FileCopyrightText: 2023-2026 Aine <https://etke.cc>
 # SPDX-FileCopyrightText: 2025 QEDeD
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
@@ -19,8 +19,16 @@ system_security_ssh_accept_env: 'LANG LC_*'
 # AllowStreamLocalForwarding: true - allow, false - block
 system_security_ssh_allow_streamlocal_forwarding: false
 
+# AllowAgentForwarding: true - allow, false - block
+# Agent forwarding lets a compromised server use the connecting user's agent to
+# reach other hosts, so it is off unless a workflow explicitly needs it.
+system_security_ssh_allow_agent_forwarding: false
+
 # AuthorizedKeysFile setting
-system_security_ssh_authorized_keys_file: '.ssh/authorized_keys /var/ssh/%u'
+# Only the user's own authorized_keys is consulted. Additional absolute paths
+# are supported by sshd, but this role cannot manage their ownership or mode,
+# so adding one here is the inventory's responsibility.
+system_security_ssh_authorized_keys_file: '.ssh/authorized_keys'
 
 # ChallengeResponseAuthentication: true - allow, false - block
 system_security_ssh_challenge_response_authentication: false
@@ -51,13 +59,23 @@ system_security_ssh_ignore_rhosts: true
 system_security_ssh_max_auth_tries: 3
 
 # MACs settings
-system_security_ssh_macs: '-umac-64-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1'
+# Empty means: render an allow-list of the strongest algorithms this host's
+# OpenSSH build actually supports. Set a comma-separated list to override it;
+# a list starting with '-' keeps the old deny-list behaviour.
+system_security_ssh_macs: ''
 
 # KexAlgorithms settings
-system_security_ssh_kex_algorithms: '-ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group14-sha256'
+# Empty means: render an allow-list with post-quantum hybrids first, then the
+# strongest classical fallbacks the host's OpenSSH build supports. Set a
+# comma-separated list to override it; a list starting with '-' removes
+# algorithms from the build's defaults instead.
+system_security_ssh_kex_algorithms: ''
 
 # HostKeyAlgorithms settings
-system_security_ssh_host_key_algorithms: '-ecdsa-sha2-nistp256'
+# Empty means: render an allow-list of the strongest host key algorithms the
+# host's OpenSSH build supports, including the ML-DSA hybrid on OpenSSH 10.6+.
+# Set a comma-separated list to override it.
+system_security_ssh_host_key_algorithms: ''
 
 # ssh password auth: true - allow, false - block
 # (old variable name kept for backward compatibility)
