@@ -21,6 +21,8 @@ prometheus_postgres_exporter_base_path: "/{{ prometheus_postgres_exporter_identi
 # renovate: datasource=docker depName=quay.io/prometheuscommunity/postgres-exporter versioning=semver
 prometheus_postgres_exporter_version: v0.21.1
 
+prometheus_postgres_exporter_architecture: amd64
+
 prometheus_postgres_exporter_uid: ""
 prometheus_postgres_exporter_gid: ""
 

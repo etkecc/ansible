@@ -7,7 +7,7 @@
 ### Component Updates
 
 * [Cinny](https://github.com/ajbura/cinny): [v5.0.1](https://github.com/ajbura/cinny/releases/tag/v5.0.1) ⇾ [v5.0.2](https://github.com/ajbura/cinny/releases/tag/v5.0.2)
-* [Etherpad](https://github.com/ether/etherpad-lite): [3.3.24](https://github.com/ether/etherpad-lite/releases/tag/3.3.24) ⇾ [3.3.26](https://github.com/ether/etherpad-lite/releases/tag/3.3.26)
+* [Etherpad](https://github.com/ether/etherpad-lite): [3.3.24](https://github.com/ether/etherpad-lite/releases/tag/3.3.24) ⇾ [3.3.27](https://github.com/ether/etherpad-lite/releases/tag/3.3.27)
 * [Exim Relay](https://github.com/devture/exim-relay): [4.100.2-r0-0](https://github.com/devture/exim-relay/releases/tag/4.100.2-r0-0) ⇾ [4.100.3-r0-2](https://github.com/devture/exim-relay/releases/tag/4.100.3-r0-2)
 * [Gotosocial](https://codeberg.org/superseriousbusiness/gotosocial): 0.22.3 ⇾ 0.22.6
 * [Peertube](https://github.com/Chocobozzz/PeerTube): [v9.0.0](https://github.com/Chocobozzz/PeerTube/releases/tag/v9.0.0) ⇾ [v9.0.1](https://github.com/Chocobozzz/PeerTube/releases/tag/v9.0.1)
