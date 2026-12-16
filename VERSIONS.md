@@ -73,7 +73,7 @@
 * Synapse Reverse Proxy Companion: 1.31.11-alpine
 * Synapse S3 Storage Provider: 1.7.0
 * Telegram Bridge: v0.2611.0
-* Traefik: v3.8.1
+* Traefik: v3.8.2
 * Traefik Certs Dumper: v2.11.4
 * Traefik Proxy Protocol: 1
 * Twitter Bridge: v0.2609.0

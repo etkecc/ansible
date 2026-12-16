@@ -13,4 +13,5 @@
 * [Peertube](https://github.com/Chocobozzz/PeerTube): [v9.0.0](https://github.com/Chocobozzz/PeerTube/releases/tag/v9.0.0) ⇾ [v9.0.1](https://github.com/Chocobozzz/PeerTube/releases/tag/v9.0.1)
 * [Synapse](https://github.com/element-hq/synapse): [v1.166.0](https://github.com/element-hq/synapse/releases/tag/v1.166.0) ⇾ [v1.167.0](https://github.com/element-hq/synapse/releases/tag/v1.167.0)
 * [Synapse Reverse Proxy Companion](https://github.com/element-hq/synapse): 1.31.10-alpine ⇾ 1.31.11-alpine
+* [Traefik](https://github.com/traefik/traefik): [v3.8.1](https://github.com/traefik/traefik/releases/tag/v3.8.1) ⇾ [v3.8.2](https://github.com/traefik/traefik/releases/tag/v3.8.2)
 * [Valkey](https://github.com/valkey-io/valkey): [9.2.1](https://github.com/valkey-io/valkey/releases/tag/9.2.1) ⇾ [9.2.2](https://github.com/valkey-io/valkey/releases/tag/9.2.2)
