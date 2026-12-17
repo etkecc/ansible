@@ -29,7 +29,8 @@ valkey_container_image_registry_prefix_upstream: "{{ valkey_container_image_regi
 valkey_container_image_registry_prefix_upstream_default: docker.io/
 
 valkey_container_image_self_build: false
-valkey_container_image_self_build_name: "valkey-io/valkey-container:{{ valkey_container_image_self_build_repo_version }}"
+# Includes the Valkey version: the image is only rebuilt when its recipe changes or this tag is missing.
+valkey_container_image_self_build_name: "valkey-io/valkey-container:{{ valkey_container_image_self_build_repo_version }}-{{ valkey_version }}"
 valkey_container_image_self_build_repo: "https://github.com/valkey-io/valkey-container.git"
 valkey_container_image_self_build_repo_version: "mainline"
 valkey_container_image_self_build_src_files_path: "{{ valkey_base_path }}/docker-src"

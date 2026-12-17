@@ -25,14 +25,14 @@
         state: absent
 
     - name: Ensure Matrix.to container network does not exist
-      when: matrixto_container_network_deletion_enabled
+      when: matrixto_container_network_deletion_enabled and matrixto_container_network != 'host'
       block:
         - name: Ensure Matrix.to container network does not exist via community.docker.docker_network
           when: devture_systemd_docker_base_container_network_creation_method == 'ansible-module'
           community.docker.docker_network:
             name: "{{ matrixto_container_network }}"
             state: absent
-          register: matrixto_network_deletion_result
+          register: matrixto_network_deletion_result_ansible_module
 
         - name: Ensure Matrix.to container network does not exist via ansible.builtin.command
           when: devture_systemd_docker_base_container_network_creation_method == 'command'
@@ -40,8 +40,9 @@
             cmd: >-
               {{ devture_systemd_docker_base_host_command_docker }} network rm
               {{ matrixto_container_network }}
-          register: matrixto_network_deletion_result
-          changed_when: matrixto_container_network in matrixto_network_deletion_result.stdout
+          register: matrixto_network_deletion_result_command
+          changed_when: matrixto_container_network in matrixto_network_deletion_result_command.stdout
+          failed_when: matrixto_network_deletion_result_command.rc != 0 and 'not found' not in matrixto_network_deletion_result_command.stderr
 
     - name: Ensure Matrix.to path does not exist
       ansible.builtin.file:

@@ -8,7 +8,7 @@
 * Coturn: 4.19.2
 * Discord Bridge: v0.7.7
 * Draupnir: v3.2.0
-* Element: v1.12.37
+* Element: v1.12.38
 * Etherpad: 3.3.27
 * Exim Relay: 4.100.3-r0-2
 * Firezone: 0.7.36
@@ -20,7 +20,7 @@
 * Grafana: 13.4.0
 * Heisenbridge: 1.15.4
 * Honoroit: v0.9.30
-* Hookshot Bridge: 7.6.2
+* Hookshot Bridge: 7.7.0
 * Hydrogen: v0.5.1
 * Image: 1.4.5-2.2.2
 * Jitsi: stable-11509-2
@@ -81,4 +81,4 @@
 * Valkey: 9.2.2
 * Vaultwarden: 1.37.5
 * Wg Easy: 15.5.0
-* WhatsApp Bridge: v0.2611.0
+* WhatsApp Bridge: v0.2612.0

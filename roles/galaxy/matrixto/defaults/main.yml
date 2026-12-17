@@ -14,7 +14,8 @@ matrixto_enabled: true
 matrixto_identifier: matrixto
 matrixto_base_path: "/{{ matrixto_identifier }}"
 
-matrixto_version: 794e6946be746908d91691600e8a2690a2ca3e5c
+# renovate: datasource=github-releases depName=matrix-org/matrix.to versioning=semver
+matrixto_version: 1.2.18
 
 matrixto_uid: 1000
 matrixto_gid: 1000
