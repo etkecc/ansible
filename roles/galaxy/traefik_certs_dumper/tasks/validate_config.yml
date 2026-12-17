@@ -28,3 +28,10 @@
     - traefik_certs_dumper_uid
     - traefik_certs_dumper_gid
     - traefik_certs_dumper_ssl_path
+
+- name: Fail if Traefik certs dumper architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ traefik_certs_dumper_architecture }}`) which is not currently supported.
+      This Traefik certs dumper role also does not support self-building yet, so it's not possible to make use of it.
+  when: "traefik_certs_dumper_architecture not in ['amd64', 'arm32', 'arm64', 'i386']"

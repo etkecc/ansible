@@ -51,6 +51,10 @@ Tests a standard traefik-certs-dumper installation.
 
 Since this role dumps certificates out of the `acme.json` file that Traefik maintains, the scenario brings its own: it generates self-signed certificates and an ACME account key, and packs them into the structure Traefik stores. The role is then expected to dump them into the configured output directory, owned by the configured user, with the private key matching the certificate. Appending a second certificate to `acme.json` afterwards checks that the dumper is watching the file rather than having read it once at startup, and the `traefik-certs-dumper-wait-for-domain@.service` waiter is checked to succeed for a dumped domain and fail for one that was never dumped.
 
+### `default-stale-container`
+
+Tests that Traefik certs dumper is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+
 ## Running
 
 By default it is configured to run the scenarios on Ubuntu 26.04.

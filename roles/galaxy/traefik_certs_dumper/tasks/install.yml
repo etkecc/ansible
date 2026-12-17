@@ -82,13 +82,17 @@
       dest: "{{ traefik_certs_dumper_identifier }}-wait-for-domain@.service"
   register: traefik_certs_dumper_systemd_service_result
 
+- name: Determine whether Traefik certs dumper container is stale
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
+
 - name: Determine whether Traefik certs dumper needs a restart
   ansible.builtin.set_fact:
     traefik_certs_dumper_restart_necessary: >-
       {{
         traefik_certs_dumper_support_files_result.changed | default(false)
         or traefik_certs_dumper_scripts_result.changed | default(false)
-        or traefik_certs_dumper_systemd_service_result.changed | default(false)
         or traefik_certs_dumper_container_image_pull_result_ansible_module.changed | default(false)
         or traefik_certs_dumper_container_image_pull_result_command.changed | default(false)
+        or traefik_certs_dumper_systemd_service_result.changed | default(false)
+        or traefik_certs_dumper_container_stale | bool
       }}
