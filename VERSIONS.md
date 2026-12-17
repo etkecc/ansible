@@ -1,6 +1,6 @@
 * Alpine: edge
 * Authentication Service: 1.31.0
-* Baibot: v2026.12.09.0
+* Baibot: v2026.12.15.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
 * Cinny: v5.0.2
@@ -8,7 +8,7 @@
 * Coturn: 4.19.2
 * Discord Bridge: v0.7.7
 * Draupnir: v3.2.0
-* Element: v1.12.36
+* Element: v1.12.37
 * Etherpad: 3.3.27
 * Exim Relay: 4.100.3-r0-2
 * Firezone: 0.7.36
@@ -26,7 +26,7 @@
 * Jitsi: stable-11509-2
 * Jitsi LDAP: 3
 * Jitsi User Verification: 19b69e543cdb99b16a939eeed921d7ed1da57d44
-* Ketesa: v1.5.2
+* Ketesa: v1.5.3
 * Languagetool: 6.8
 * Line Bridge: 412eda7f028f0ee946d6fe584c64c7e97f27c7a7
 * Linkding: 1.47.0
