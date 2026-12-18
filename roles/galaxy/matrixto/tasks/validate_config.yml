@@ -7,6 +7,12 @@
 
 # NOTE: Make sure to re-add the task to check configurations if necessary
 
+- name: Fail if Matrix.to architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ matrixto_architecture }}`) which is not currently supported.
+  when: "matrixto_architecture not in ['amd64', 'arm64']"
+
 - name: Run if Traefik is enabled
   when: matrixto_container_labels_traefik_enabled | bool
   block:

@@ -6,4 +6,5 @@
 
 ### Component Updates
 
+* [Cinny](https://github.com/ajbura/cinny): [v5.0.2](https://github.com/ajbura/cinny/releases/tag/v5.0.2) ⇾ [v5.0.3](https://github.com/ajbura/cinny/releases/tag/v5.0.3)
 * [Traefik](https://github.com/traefik/traefik): [v3.8.2](https://github.com/traefik/traefik/releases/tag/v3.8.2) ⇾ [v3.8.3](https://github.com/traefik/traefik/releases/tag/v3.8.3)

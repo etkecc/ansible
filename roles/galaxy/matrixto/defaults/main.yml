@@ -17,6 +17,8 @@ matrixto_base_path: "/{{ matrixto_identifier }}"
 # renovate: datasource=github-releases depName=matrix-org/matrix.to versioning=semver
 matrixto_version: 1.2.18
 
+matrixto_architecture: amd64
+
 matrixto_uid: 1000
 matrixto_gid: 1000
 

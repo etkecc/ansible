@@ -3,7 +3,7 @@
 * Baibot: v2026.12.15.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
-* Cinny: v5.0.2
+* Cinny: v5.0.3
 * Container Socket Proxy: 3.4
 * Coturn: 4.19.2
 * Discord Bridge: v0.7.7
