@@ -9,7 +9,7 @@
 * Discord Bridge: v0.7.7
 * Draupnir: v3.2.0
 * Element: v1.12.38
-* Etherpad: 3.3.27
+* Etherpad: 3.3.28
 * Exim Relay: 4.100.3-r0-2
 * Firezone: 0.7.36
 * Fluffychat: v2.11.6
