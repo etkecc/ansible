@@ -235,6 +235,12 @@ radicale_container_cleanup_command: |
   echo "Failed to remove stale container {{ radicale_identifier }} after {{ radicale_container_cleanup_timeout_seconds }} attempts" >&2;
   exit 1
 
+# Controls how many connections Radicale handles in parallel (`[server] max_connections`).
+#
+# This is the size of the server's thread pool. All of these threads are created on startup,
+# so a large value may prevent Radicale from starting on systems which limit the number of tasks.
+radicale_server_max_connections: 8
+
 # default is htpasswd
 radicale_auth_type: htpasswd
 # if you use https://github.com/etkecc/radicale-auth-matrix
