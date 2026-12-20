@@ -8,5 +8,5 @@
 
 * [Baibot](https://github.com/etkecc/baibot): [v2026.12.15.0](https://github.com/etkecc/baibot/releases/tag/v2026.12.15.0) ⇾ [v2026.12.19.0](https://github.com/etkecc/baibot/releases/tag/v2026.12.19.0)
 * [Cinny](https://github.com/ajbura/cinny): [v5.0.2](https://github.com/ajbura/cinny/releases/tag/v5.0.2) ⇾ [v5.0.3](https://github.com/ajbura/cinny/releases/tag/v5.0.3)
-* [Etherpad](https://github.com/ether/etherpad-lite): [3.3.27](https://github.com/ether/etherpad-lite/releases/tag/3.3.27) ⇾ [3.3.28](https://github.com/ether/etherpad-lite/releases/tag/3.3.28)
+* [Etherpad](https://github.com/ether/etherpad-lite): [3.3.27](https://github.com/ether/etherpad-lite/releases/tag/3.3.27) ⇾ [3.3.30](https://github.com/ether/etherpad-lite/releases/tag/3.3.30)
 * [Traefik](https://github.com/traefik/traefik): [v3.8.2](https://github.com/traefik/traefik/releases/tag/v3.8.2) ⇾ [v3.8.3](https://github.com/traefik/traefik/releases/tag/v3.8.3)
