@@ -96,7 +96,6 @@ linkding_container_labels_traefik_additional_response_headers: "{{ linkding_cont
 linkding_container_labels_traefik_additional_response_headers_auto: |
   {{
     {}
-    | combine ({'X-XSS-Protection': linkding_http_header_xss_protection} if linkding_http_header_xss_protection else {})
     | combine ({'X-Content-Type-Options': linkding_http_header_content_type_options} if linkding_http_header_content_type_options else {})
     | combine ({'Content-Security-Policy': linkding_http_header_content_security_policy} if linkding_http_header_content_security_policy else {})
     | combine ({'Permissions-Policy': linkding_http_header_permissions_policy} if linkding_http_header_permissions_policy else {})
@@ -130,14 +129,6 @@ linkding_process_extra_arguments: "{{ linkding_process_extra_arguments_auto + li
 linkding_process_extra_arguments_auto: []
 linkding_process_extra_arguments_custom: []
 
-# Specifies the value of the `X-XSS-Protection` header
-# Stops pages from loading when they detect reflected cross-site scripting (XSS) attacks.
-#
-# Learn more about it is here:
-# - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection
-# - https://portswigger.net/web-security/cross-site-scripting/reflected
-linkding_http_header_xss_protection: "1; mode=block"
-
 # Specifies the value of the `X-Content-Type-Options` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
 linkding_http_header_content_type_options: nosniff
@@ -148,22 +139,11 @@ linkding_http_header_content_security_policy: frame-ancestors 'self'
 
 # Specifies the value of the `Permissions-Policy` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
-linkding_http_header_permissions_policy: "{{ 'interest-cohort=()' if linkding_floc_optout_enabled else '' }}"
+linkding_http_header_permissions_policy: ""
 
 # Specifies the value of the `Strict-Transport-Security` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 linkding_http_header_strict_transport_security: "max-age=31536000; includeSubDomains{{ '; preload' if linkding_hsts_preload_enabled else '' }}"
-
-# Controls whether to send a "Permissions-Policy interest-cohort=();" header along with all responses
-#
-# Learn more about what it is here:
-# - https://www.eff.org/deeplinks/2021/03/googles-floc-terrible-idea
-# - https://paramdeo.com/blog/opting-your-website-out-of-googles-floc-network
-# - https://amifloced.org/
-#
-# Of course, a better solution is to just stop using browsers (like Chrome), which participate in such tracking practices.
-# See: `linkding_http_header_permissions_policy`
-linkding_floc_optout_enabled: true
 
 # Controls if HSTS preloading is enabled
 #
