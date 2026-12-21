@@ -79,6 +79,6 @@
 * Twitter Bridge: v0.2612.0
 * Uptime Kuma: 2.5.13
 * Valkey: 9.2.2
-* Vaultwarden: 1.37.5
+* Vaultwarden: 1.38.0
 * Wg Easy: 15.5.0
 * WhatsApp Bridge: v0.2612.0

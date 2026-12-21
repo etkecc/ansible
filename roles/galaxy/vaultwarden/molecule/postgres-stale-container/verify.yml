@@ -27,7 +27,7 @@
       register: vaultwarden_original_container_id
       changed_when: false
 
-    - name: Change the Vaultwarden database password
+    - name: Change the Vaultwarden configuration
       ansible.builtin.set_fact:
         vaultwarden_database_postgres_password: my_changed_database_password
 

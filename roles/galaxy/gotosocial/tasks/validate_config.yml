@@ -51,6 +51,12 @@
     - gotosocial_gid
     - gotosocial_database_type
 
+- name: Fail if GoToSocial architecture is not supported
+  ansible.builtin.fail:
+    msg: >-
+      Your configuration specifies a CPU architecture (`{{ gotosocial_architecture }}`) which is not currently supported.
+  when: "gotosocial_architecture not in ['amd64', 'arm64']"
+
 - name: Fail if GoToSocial database type invalid
   ansible.builtin.fail:
     msg: >-

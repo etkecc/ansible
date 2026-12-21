@@ -22,6 +22,8 @@ gotosocial_customized_container_src_path: "{{ gotosocial_base_path }}/customized
 # renovate: datasource=docker depName=superseriousbusiness/gotosocial versioning=semver
 gotosocial_version: 0.22.6
 
+gotosocial_architecture: amd64
+
 gotosocial_uid: ""
 gotosocial_gid: ""
 
