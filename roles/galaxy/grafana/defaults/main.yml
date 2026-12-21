@@ -94,8 +94,6 @@ grafana_container_labels_traefik_additional_request_headers_custom: {}
 # To add your own custom response headers, use `grafana_container_labels_traefik_additional_response_headers_custom`
 #
 # Note that Grafana sends these security headers by itself, so we don't have to:
-# - X-XSS-Protection
-# - X-Frame-Options
 # - X-Content-Type-Options
 # - Content-Security-Policy (see `grafana_content_security_policy` and `grafana_content_security_policy_customized`)
 grafana_container_labels_traefik_additional_response_headers: "{{ grafana_container_labels_traefik_additional_response_headers_auto | combine(grafana_container_labels_traefik_additional_response_headers_custom) }}"
@@ -135,22 +133,11 @@ grafana_process_extra_arguments_custom: []
 
 # Specify the value of the `Permission-Policy` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
-grafana_http_header_permissions_policy: "{{ 'interest-cohort=()' if grafana_floc_optout_enabled else '' }}"
+grafana_http_header_permissions_policy: ""
 
 # Specify the value of the `Strict-Transport-Security` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 grafana_http_header_strict_transport_security: "max-age=31536000; includeSubDomains{{ '; preload' if grafana_hsts_preload_enabled else '' }}"
-
-# Control whether to send a "Permissions-Policy interest-cohort=();" header along with all responses.
-#
-# Learn more about what it is here:
-# - https://www.eff.org/deeplinks/2021/03/googles-floc-terrible-idea
-# - https://paramdeo.com/blog/opting-your-website-out-of-googles-floc-network
-# - https://amifloced.org/
-#
-# Of course, a better solution is to just stop using browsers (like Chrome), which participate in such tracking practices.
-# See: `grafana_http_header_permissions_policy`
-grafana_floc_optout_enabled: true
 
 # Control if HSTS preloading is enabled.
 #

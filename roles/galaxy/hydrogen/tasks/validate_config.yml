@@ -13,6 +13,8 @@
   when: "lookup('ansible.builtin.varnames', ('^' + item.old + '$'), wantlist=True) | length > 0"
   with_items:
     - { "old": "hydrogen_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "hydrogen_http_header_xss_protection", "new": "<removed> (deprecated; use hydrogen_http_header_content_security_policy instead)" }
+    - { "old": "hydrogen_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: Fail if required Hydrogen settings not defined
   ansible.builtin.fail:
