@@ -22,7 +22,7 @@
 * Honoroit: v0.9.30
 * Hookshot Bridge: 7.7.0
 * Hydrogen: v0.5.1
-* Image: 1.4.5-2.2.2
+* Image: 1.4.5-2.2.3
 * Jitsi: stable-11509-2
 * Jitsi LDAP: 3
 * Jitsi User Verification: 19b69e543cdb99b16a939eeed921d7ed1da57d44
