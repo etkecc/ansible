@@ -13,6 +13,8 @@
     - { "old": "radicale_server_http_port", "new": "radicale_container_http_port" }
     - { "old": "radicale_http_header_content_permission_policy", "new": "radicale_http_header_permissions_policy" }
     - { "old": "radicale_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "radicale_http_header_xss_protection", "new": "<removed> (deprecated; use radicale_http_header_content_security_policy instead)" }
+    - { "old": "radicale_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: Fail if required Radicale settings not defined
   ansible.builtin.fail:

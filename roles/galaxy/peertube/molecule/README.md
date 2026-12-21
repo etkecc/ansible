@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there are three testing scenarios available.
+Currently these testing scenarios are available:
 
 ### `default`
 

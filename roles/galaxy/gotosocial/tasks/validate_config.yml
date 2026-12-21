@@ -32,6 +32,8 @@
     - { "old": "gotosocial_metrics_auth_username", "new": "gotosocial_container_labels_traefik_metrics_middleware_basic_auth_users" }
     - { "old": "gotosocial_metrics_auth_password", "new": "gotosocial_container_labels_traefik_metrics_middleware_basic_auth_users" }
     - { "old": "gotosocial_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "gotosocial_http_header_xss_protection", "new": "<removed> (deprecated; use gotosocial_http_header_content_security_policy instead)" }
+    - { "old": "gotosocial_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: (Deprecation) Catch and report renamed settings
   ansible.builtin.fail:
