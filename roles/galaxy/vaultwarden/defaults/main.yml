@@ -108,7 +108,6 @@ vaultwarden_container_labels_traefik_additional_response_headers: "{{ vaultwarde
 vaultwarden_container_labels_traefik_additional_response_headers_auto: |
   {{
     {}
-    | combine ({'X-XSS-Protection': vaultwarden_http_header_xss_protection} if vaultwarden_http_header_xss_protection else {})
     | combine ({'X-Content-Type-Options': vaultwarden_http_header_content_type_options} if vaultwarden_http_header_content_type_options else {})
     | combine ({'Content-Security-Policy': vaultwarden_http_header_content_security_policy} if vaultwarden_http_header_content_security_policy else {})
     | combine ({'Permissions-Policy': vaultwarden_http_header_permissions_policy} if vaultwarden_http_header_permissions_policy else {})
@@ -147,16 +146,6 @@ vaultwarden_process_extra_arguments_custom: []
 # See: https://github.com/mother-of-all-self-hosting/mash-playbook/issues/391
 vaultwarden_container_hostname: ""
 
-# Specifies the value of the `X-XSS-Protection` header
-# Stops pages from loading when they detect reflected cross-site scripting (XSS) attacks.
-#
-# Learn more about it is here:
-# - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection
-# - https://portswigger.net/web-security/cross-site-scripting/reflected
-#
-# We intentionally don't set this, because Vaultwarden does it and we'd rather not override its (better) value.
-vaultwarden_http_header_xss_protection: ""
-
 # Specifies the value of the `X-Content-Type-Options` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
 vaultwarden_http_header_content_type_options: nosniff
@@ -178,17 +167,6 @@ vaultwarden_http_header_permissions_policy: ""
 # Specifies the value of the `Strict-Transport-Security` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 vaultwarden_http_header_strict_transport_security: "max-age=31536000; includeSubDomains{{ '; preload' if vaultwarden_hsts_preload_enabled else '' }}"
-
-# Controls whether to send a "Permissions-Policy interest-cohort=();" header along with all responses
-#
-# Learn more about what it is here:
-# - https://www.eff.org/deeplinks/2021/03/googles-floc-terrible-idea
-# - https://paramdeo.com/blog/opting-your-website-out-of-googles-floc-network
-# - https://amifloced.org/
-#
-# Of course, a better solution is to just stop using browsers (like Chrome), which participate in such tracking practices.
-# See: `vaultwarden_http_header_permissions_policy`
-vaultwarden_floc_optout_enabled: true
 
 # Controls if HSTS preloading is enabled
 #

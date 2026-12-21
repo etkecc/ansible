@@ -27,6 +27,8 @@
       "new": "<removed; no alternative, but wg_easy_environment_variables_additional_variable_init_password is similar>"
     - { "old": "wg_easy_http_header_content_permission_policy", "new": "wg_easy_http_header_permissions_policy" }
     - { "old": "wg_easy_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "wg_easy_http_header_xss_protection", "new": "<removed> (deprecated; use wg_easy_http_header_content_security_policy instead)" }
+    - { "old": "wg_easy_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: Fail if wg_easy_path_prefix is not '/'
   ansible.builtin.fail:
