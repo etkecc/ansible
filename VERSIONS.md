@@ -1,6 +1,6 @@
 * Alpine: edge
 * Authentication Service: 1.31.1
-* Baibot: v2026.12.19.0
+* Baibot: v2026.12.21.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
 * Cinny: v5.0.3
@@ -12,7 +12,7 @@
 * Etherpad: 3.3.30
 * Exim Relay: 4.100.3-r0-2
 * Firezone: 0.7.36
-* Fluffychat: v2.11.6
+* Fluffychat: v2.12.0
 * Google Chat Bridge: v0.5.2
 * Google Messages Bridge: v0.2612.0
 * Google Voice Bridge: v0.2612.0
@@ -23,7 +23,7 @@
 * Hookshot Bridge: 7.7.0
 * Hydrogen: v0.5.1
 * Image: 1.4.5-2.2.3
-* Jitsi: stable-11509-2
+* Jitsi: stable-11653
 * Jitsi LDAP: 3
 * Jitsi User Verification: 19b69e543cdb99b16a939eeed921d7ed1da57d44
 * Ketesa: v1.5.3
