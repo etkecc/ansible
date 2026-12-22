@@ -147,7 +147,7 @@
       --entrypoint={{ postgres_container_shell_path }}
       --mount type=bind,src={{ postgres_dump_dir }},dst=/out
       {{ postgres_detected_version_corresponding_container_image }}
-      -c "set -o pipefail && pg_dumpall -h {{ postgres_identifier }}
+      -c "set -o pipefail && umask 077 && pg_dumpall -h {{ postgres_identifier }}
       {{ '| gzip -c ' if postgres_dump_name.endswith('.gz') else '' }}
       {{ '| zstd --stdout ' if postgres_dump_name.endswith('.zst') else '' }}
       > /out/{{ postgres_dump_name }}"
