@@ -19,6 +19,8 @@
     - { "old": "prometheus_basic_auth_password", "new": "<superseded by prometheus_container_labels_metrics_middleware_basic_auth_users>" }
     - { "old": "prometheus_http_header_content_permission_policy", "new": "prometheus_http_header_permissions_policy" }
     - { "old": "prometheus_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "prometheus_http_header_xss_protection", "new": "<removed> (deprecated; use prometheus_http_header_content_security_policy instead)" }
+    - { "old": "prometheus_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
 - name: Fail if required Prometheus settings not defined
   ansible.builtin.fail:

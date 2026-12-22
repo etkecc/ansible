@@ -14,6 +14,8 @@
   when: "lookup('ansible.builtin.varnames', ('^' + item.old + '$'), wantlist=True) | length > 0"
   with_items:
     - { "old": "sable_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
+    - { "old": "sable_http_header_xss_protection", "new": "<removed> (deprecated; use sable_http_header_content_security_policy instead)" }
+    - { "old": "sable_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
     - { "old": "sable_config_featuredCommunities_spaces", "new": "<removed> (Sable v2 does not support this setting)" }
     - { "old": "sable_config_featuredCommunities_rooms", "new": "<removed> (Sable v2 does not support this setting)" }
     - { "old": "sable_config_featuredCommunities_openAsDefault", "new": "<removed> (Sable v2 does not support this setting)" }
