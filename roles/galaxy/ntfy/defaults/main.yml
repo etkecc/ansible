@@ -23,6 +23,8 @@ ntfy_attachment_cache_path: "{{ ntfy_cache_path }}/attachments"
 # renovate: datasource=docker depName=docker.io/binwiederhier/ntfy versioning=semver
 ntfy_version: v2.38.4
 
+ntfy_architecture: amd64
+
 ntfy_uid: ""
 ntfy_gid: ""
 
@@ -126,7 +128,6 @@ ntfy_container_labels_traefik_additional_response_headers: "{{ ntfy_container_la
 ntfy_container_labels_traefik_additional_response_headers_auto: |
   {{
     {}
-    | combine ({'X-XSS-Protection': ntfy_http_header_xss_protection} if ntfy_http_header_xss_protection else {})
     | combine ({'X-Content-Type-Options': ntfy_http_header_content_type_options} if ntfy_http_header_content_type_options else {})
     | combine ({'Content-Security-Policy': ntfy_http_header_content_security_policy} if ntfy_http_header_content_security_policy else {})
     | combine ({'Permissions-Policy': ntfy_http_header_permissions_policy} if ntfy_http_header_permissions_policy else {})
@@ -169,14 +170,6 @@ ntfy_process_extra_arguments_auto:
   - serve'
 ntfy_process_extra_arguments_custom: []
 
-# Specifies the value of the `X-XSS-Protection` header
-# Stops pages from loading when they detect reflected cross-site scripting (XSS) attacks.
-#
-# Learn more about it is here:
-# - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection
-# - https://portswigger.net/web-security/cross-site-scripting/reflected
-ntfy_http_header_xss_protection: "1; mode=block"
-
 # Specifies the value of the `X-Content-Type-Options` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
 ntfy_http_header_content_type_options: nosniff
@@ -187,22 +180,11 @@ ntfy_http_header_content_security_policy: frame-ancestors 'self'
 
 # Specifies the value of the `Permissions-Policy` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
-ntfy_http_header_permissions_policy: "{{ 'interest-cohort=()' if ntfy_floc_optout_enabled else '' }}"
+ntfy_http_header_permissions_policy: ""
 
 # Specifies the value of the `Strict-Transport-Security` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 ntfy_http_header_strict_transport_security: "max-age=31536000; includeSubDomains{{ '; preload' if ntfy_hsts_preload_enabled else '' }}"
-
-# Controls whether to send a "Permissions-Policy interest-cohort=();" header along with all responses
-#
-# Learn more about what it is here:
-# - https://www.eff.org/deeplinks/2021/03/googles-floc-terrible-idea
-# - https://paramdeo.com/blog/opting-your-website-out-of-googles-floc-network
-# - https://amifloced.org/
-#
-# Of course, a better solution is to just stop using browsers (like Chrome), which participate in such tracking practices.
-# See: `ntfy_http_header_permissions_policy`
-ntfy_floc_optout_enabled: true
 
 # Controls if HSTS preloading is enabled
 #
