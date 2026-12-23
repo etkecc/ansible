@@ -38,7 +38,7 @@
 * Meta Instagram Bridge: v0.2612.0
 * Meta Messenger Bridge: v0.2612.0
 * Miniflux: 2.3.6
-* Ntfy: v2.38.4
+* Ntfy: v2.39.0
 * Peertube: v9.0.1
 * Postgres Container Image V10: 10.23
 * Postgres Container Image V11: 11.22
