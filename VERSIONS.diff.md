@@ -10,6 +10,7 @@
 * [Cinny](https://github.com/ajbura/cinny): [v5.0.2](https://github.com/ajbura/cinny/releases/tag/v5.0.2) ⇾ [v5.0.3](https://github.com/ajbura/cinny/releases/tag/v5.0.3)
 * [Etherpad](https://github.com/ether/etherpad-lite): [3.3.27](https://github.com/ether/etherpad-lite/releases/tag/3.3.27) ⇾ [3.3.30](https://github.com/ether/etherpad-lite/releases/tag/3.3.30)
 * [Fluffychat](https://github.com/krille-chan/fluffychat): [v2.11.6](https://github.com/krille-chan/fluffychat/releases/tag/v2.11.6) ⇾ [v2.12.0](https://github.com/krille-chan/fluffychat/releases/tag/v2.12.0)
+* [Grafana](https://github.com/grafana/grafana): [13.4.0](https://github.com/grafana/grafana/releases/tag/v13.4.0) ⇾ [13.4.1](https://github.com/grafana/grafana/releases/tag/v13.4.1)
 * [Image](https://github.com/etkecc/borgmatic): 1.4.5-2.2.2 ⇾ 1.4.5-2.2.3
 * [Jitsi](https://github.com/jitsi/docker-jitsi-meet): [stable-11509-2](https://github.com/jitsi/docker-jitsi-meet/releases/tag/stable-11509-2) ⇾ [stable-11653](https://github.com/jitsi/docker-jitsi-meet/releases/tag/stable-11653)
 * [Ntfy](https://github.com/binwiederhier/ntfy): [v2.38.4](https://github.com/binwiederhier/ntfy/releases/tag/v2.38.4) ⇾ [v2.39.0](https://github.com/binwiederhier/ntfy/releases/tag/v2.39.0)

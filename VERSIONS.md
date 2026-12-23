@@ -17,7 +17,7 @@
 * Google Messages Bridge: v0.2612.0
 * Google Voice Bridge: v0.2612.0
 * Gotosocial: 0.22.6
-* Grafana: 13.4.0
+* Grafana: 13.4.1
 * Heisenbridge: 1.15.4
 * Honoroit: v0.9.30
 * Hookshot Bridge: 7.7.0
