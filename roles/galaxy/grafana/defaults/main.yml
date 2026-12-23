@@ -131,7 +131,7 @@ grafana_process_extra_arguments: "{{ grafana_process_extra_arguments_auto + graf
 grafana_process_extra_arguments_auto: []
 grafana_process_extra_arguments_custom: []
 
-# Specify the value of the `Permission-Policy` header.
+# Specify the value of the `Permissions-Policy` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
 grafana_http_header_permissions_policy: ""
 
