@@ -56,7 +56,7 @@
 * Prometheus Nginxlog Exporter: v1.11.0
 * Prometheus Node Exporter: v1.13.1
 * Prometheus Postgres Exporter: v0.21.1
-* Radicale: 3.9.3.1
+* Radicale: 3.9.4.0
 * Sable: 26.12.3
 * Schildichat: 1.11.109-sc.0.test.0
 * Signal Bridge: v0.2612.0
