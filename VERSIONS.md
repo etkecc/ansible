@@ -37,7 +37,7 @@
 * Maubot: v0.6.1
 * Meta Instagram Bridge: v0.2612.0
 * Meta Messenger Bridge: v0.2612.0
-* Miniflux: 2.3.6
+* Miniflux: 2.3.7
 * Ntfy: v2.39.0
 * Peertube: v9.0.1
 * Postgres Container Image V10: 10.23

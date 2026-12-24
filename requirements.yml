@@ -17,7 +17,7 @@
   version: v1.47.0-13
   name: linkding
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-miniflux.git
-  version: v2.3.6-3
+  version: v2.3.7-0
   name: miniflux
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-peertube.git
   version: v9.0.1-1
