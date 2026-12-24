@@ -6,7 +6,7 @@
 * Cinny: v5.0.3
 * Container Socket Proxy: 3.4
 * Coturn: 4.19.2
-* Discord Bridge: v0.7.7
+* Discord Bridge: v0.7.8
 * Draupnir: v3.2.0
 * Element: v1.12.38
 * Etherpad: 3.3.30

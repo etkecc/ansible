@@ -8,6 +8,7 @@
 
 * [Baibot](https://github.com/etkecc/baibot): [v2026.12.15.0](https://github.com/etkecc/baibot/releases/tag/v2026.12.15.0) ⇾ [v2026.12.21.0](https://github.com/etkecc/baibot/releases/tag/v2026.12.21.0)
 * [Cinny](https://github.com/ajbura/cinny): [v5.0.2](https://github.com/ajbura/cinny/releases/tag/v5.0.2) ⇾ [v5.0.3](https://github.com/ajbura/cinny/releases/tag/v5.0.3)
+* [Discord Bridge](https://github.com/mautrix/discord): [v0.7.7](https://github.com/mautrix/discord/releases/tag/v0.7.7) ⇾ [v0.7.8](https://github.com/mautrix/discord/releases/tag/v0.7.8)
 * [Etherpad](https://github.com/ether/etherpad-lite): [3.3.27](https://github.com/ether/etherpad-lite/releases/tag/3.3.27) ⇾ [3.3.30](https://github.com/ether/etherpad-lite/releases/tag/3.3.30)
 * [Fluffychat](https://github.com/krille-chan/fluffychat): [v2.11.6](https://github.com/krille-chan/fluffychat/releases/tag/v2.11.6) ⇾ [v2.12.0](https://github.com/krille-chan/fluffychat/releases/tag/v2.12.0)
 * [Grafana](https://github.com/grafana/grafana): [13.4.0](https://github.com/grafana/grafana/releases/tag/v13.4.0) ⇾ [13.4.1](https://github.com/grafana/grafana/releases/tag/v13.4.1)
