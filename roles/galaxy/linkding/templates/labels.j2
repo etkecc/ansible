@@ -25,11 +25,6 @@ traefik.http.middlewares.{{ linkding_identifier }}-slashless-redirect.redirectre
 {% set middlewares = middlewares + [linkding_identifier + '-slashless-redirect'] %}
 {% endif %}
 
-{% if linkding_container_labels_traefik_path_prefix != '/' %}
-traefik.http.middlewares.{{ linkding_identifier }}-strip-prefix.stripprefix.prefixes={{ linkding_container_labels_traefik_path_prefix }}
-{% set middlewares = middlewares + [linkding_identifier + '-strip-prefix'] %}
-{% endif %}
-
 {% if linkding_container_labels_traefik_additional_request_headers.keys() | length > 0 %}
 {% for name, value in linkding_container_labels_traefik_additional_request_headers.items() %}
 traefik.http.middlewares.{{ linkding_identifier }}-add-request-headers.headers.customrequestheaders.{{ name }}={{ value }}

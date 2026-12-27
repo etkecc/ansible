@@ -126,14 +126,23 @@
     path: "{{ vaultwarden_data_path }}/config.json"
   register: config
 
-- name: Clear potentially-existing previous admin_token config value if vaultwarden_config_admin_token is unset
-  ansible.builtin.lineinfile:
-    name: "{{ vaultwarden_data_path }}/config.json"
-    line: "admin_token"
-    state: absent
-  when:
-    - config.stat.exists | bool
-    - vaultwarden_config_admin_token == ''
+- name: Run if Vaultwarden config exists
+  when: config.stat.exists | bool
+  block:
+    - name: Read Vaultwarden config
+      ansible.builtin.slurp:
+        src: "{{ vaultwarden_data_path }}/config.json"
+      register: vaultwarden_config_file_result
+      no_log: true
+
+    - name: Ensure Vaultwarden config does not contain an admin token
+      when: vaultwarden_config_file_result.content | b64decode | regex_search('(?s)^\s*\{.*"admin_token"\s*:.*\}\s*$') is truthy
+      ansible.builtin.copy:
+        content: "{{ vaultwarden_config_file_result.content | b64decode | from_json | dict2items | rejectattr('key', 'equalto', 'admin_token') | items2dict | to_nice_json(indent=2, sort_keys=false) }}"
+        dest: "{{ vaultwarden_data_path }}/config.json"
+        mode: "{{ config.stat.mode }}"
+      register: vaultwarden_config_admin_token_result
+      no_log: true
 
 - name: Determine whether the Vaultwarden container is stale
   ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"
@@ -149,5 +158,6 @@
         or vaultwarden_network_creation_result_ansible_module.changed | default(false)
         or vaultwarden_network_creation_result_command.changed | default(false)
         or vaultwarden_systemd_service_result.changed | default(false)
+        or vaultwarden_config_admin_token_result.changed | default(false)
         or vaultwarden_container_stale | bool
       }}

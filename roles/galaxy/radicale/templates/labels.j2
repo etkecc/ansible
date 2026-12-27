@@ -55,4 +55,6 @@ traefik.http.routers.{{ radicale_identifier }}.tls.certResolver={{ radicale_cont
 traefik.http.services.{{ radicale_identifier }}.loadbalancer.server.port={{ radicale_container_http_port }}
 {% endif %}
 
-{{ radicale_container_labels_additional_labels }}
+{% for arg in radicale_container_labels_additional_labels %}
+{{ arg }}
+{% endfor %}

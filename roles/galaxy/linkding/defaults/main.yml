@@ -247,8 +247,8 @@ linkding_environment_variables_tz: UTC
 
 # Controls the LD_CONTEXT_PATH environment variable
 # If the linkding_path_prefix is `/`, then this will be set to an empty string.
-# Otherwise, it will be set to the value of linkding_path_prefix without the first slash plus a leading slash.
-linkding_environment_variable_context_path: "{{ '' if linkding_path_prefix == '/' else linkding_path_prefix_no_slash[1:] + '/' }}"
+# Otherwise, it will be set to the value of linkding_path_prefix without the first slash plus a trailing slash.
+linkding_environment_variable_context_path: "{{ '' if linkding_path_prefix == '/' else linkding_path_prefix[1:] + '/' }}"
 
 # Additional environment variables.
 linkding_environment_variables_additional_variables: ""

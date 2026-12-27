@@ -16,6 +16,13 @@
     - { "old": "radicale_http_header_xss_protection", "new": "<removed> (deprecated; use radicale_http_header_content_security_policy instead)" }
     - { "old": "radicale_floc_optout_enabled", "new": "<removed> (FLoC opt-out setting is obsolete)" }
 
+- name: (Deprecation) Catch and report Radicale labels in the old string format
+  ansible.builtin.fail:
+    msg: >-
+      `radicale_container_labels_additional_labels` now require a list of strings.
+      Replace `radicale_container_labels_additional_labels: |` with `radicale_container_labels_additional_labels_custom:` and make each label a list item.
+  when: "radicale_container_labels_additional_labels | default([]) is string"
+
 - name: Fail if required Radicale settings not defined
   ansible.builtin.fail:
     msg: >-

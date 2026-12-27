@@ -14,7 +14,7 @@
   version: v6.8-12
   name: languagetool
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-linkding.git
-  version: v1.47.0-13
+  version: v1.47.0-14
   name: linkding
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-miniflux.git
   version: v2.3.7-0
@@ -23,7 +23,7 @@
   version: v9.0.1-1
   name: peertube
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-radicale.git
-  version: v3.9.4.0-0
+  version: v3.9.4.0-1
   name: radicale
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-ssh.git
   version: v1.0.3-2
@@ -38,7 +38,7 @@
   version: v2.5.13-4
   name: uptime_kuma
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-vaultwarden.git
-  version: v1.38.0-1
+  version: v1.38.0-2
   name: vaultwarden
 - src: git+https://github.com/mother-of-all-self-hosting/ansible-role-wg-easy.git
   version: v15.5.0-10

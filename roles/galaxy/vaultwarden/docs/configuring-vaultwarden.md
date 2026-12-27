@@ -78,6 +78,8 @@ vaultwarden_config_admin_token: YOUR_SECRET_KEY_HERE
 
 Removing the line will disable the `/admin` section.
 
+The variable always decides which token is valid. A token which was saved on the `/admin` section is removed when running the playbook.
+
 ### Configuring database
 
 #### Specify database
