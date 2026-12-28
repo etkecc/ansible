@@ -22,6 +22,20 @@ traefik.http.middlewares.{{ prometheus_identifier }}-basic-auth.basicauth.users=
 traefik.http.middlewares.{{ prometheus_identifier }}-strip-prefix.stripprefix.prefixes={{ prometheus_path_prefix }}
 {% set middlewares = middlewares + [prometheus_identifier + '-strip-prefix@docker'] %}
 
+{% if prometheus_container_labels_traefik_additional_request_headers.keys() | length > 0 %}
+{% for name, value in prometheus_container_labels_traefik_additional_request_headers.items() %}
+traefik.http.middlewares.{{ prometheus_identifier }}-add-request-headers.headers.customrequestheaders.{{ name }}={{ value }}
+{% endfor %}
+{% set middlewares = middlewares + [prometheus_identifier + '-add-request-headers'] %}
+{% endif %}
+
+{% if prometheus_container_labels_traefik_additional_response_headers.keys() | length > 0 %}
+{% for name, value in prometheus_container_labels_traefik_additional_response_headers.items() %}
+traefik.http.middlewares.{{ prometheus_identifier }}-add-response-headers.headers.customresponseheaders.{{ name }}={{ value }}
+{% endfor %}
+{% set middlewares = middlewares + [prometheus_identifier + '-add-response-headers'] %}
+{% endif %}
+
 traefik.http.routers.{{ prometheus_identifier }}.rule={{ prometheus_container_labels_traefik_rule }}
 {% if middlewares | length > 0 %}
 traefik.http.routers.{{ prometheus_identifier }}.middlewares={{ middlewares | join(',') }}

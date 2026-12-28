@@ -39,6 +39,9 @@ ExecStartPre={{ devture_systemd_docker_base_host_command_docker }} create \
       --env-file={{ prometheus_nginxlog_exporter_base_path }}/env \
       --label-file={{ prometheus_nginxlog_exporter_base_path }}/labels \
       --mount type=bind,src={{ prometheus_nginxlog_exporter_config_path }},dst=/etc/prometheus-nginxlog-exporter \
+      {% for volume in prometheus_nginxlog_exporter_container_additional_volumes %}
+      --mount type={{ volume.type | default('bind' if '/' in volume.src else 'volume') }},src={{ volume.src }},dst={{ volume.dst }}{{ (',' + volume.options) if volume.options | default('') else '' }} \
+      {% endfor %}
       {% for arg in prometheus_nginxlog_exporter_container_extra_arguments %}
       {{ arg }} \
       {% endfor %}

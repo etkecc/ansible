@@ -2,5 +2,35 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "github>mother-of-all-self-hosting/renovate-config#v1.1.0"
+  ],
+  "customDatasources": {
+    "postgres-backup-local": {
+      "description": "The tags end with a commit hash (`16-alpine-8cdc61e`), which cannot be ordered, so this looks up the most recently published one for each Postgres major. The Alpine and Debian images are published together, with the same hash.",
+      "defaultRegistryUrlTemplate": "https://hub.docker.com/v2/repositories/prodrigestivill/postgres-backup-local/tags?page_size=1&ordering=last_updated&name={{packageName}}-alpine-",
+      "transformTemplates": [
+        "{\"releases\": [results.{\"version\": $split(name, \"-\")[0], \"digest\": $split(name, \"-\")[2], \"releaseTimestamp\": last_updated}]}"
+      ]
+    }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/defaults/main.yml$/"
+      ],
+      "matchStrings": [
+        "prodrigestivill/postgres-backup-local:(?<currentValue>[0-9.]+)-\\{\\{ postgres_backup_container_image_distro \\}\\}-(?<currentDigest>[0-9a-f]{7})\""
+      ],
+      "depNameTemplate": "prodrigestivill/postgres-backup-local",
+      "packageNameTemplate": "{{{currentValue}}}",
+      "datasourceTemplate": "custom.postgres-backup-local"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Upstream rebuilds the images of all supported Postgres majors together, so update them in one pull request.",
+      "matchDatasources": ["custom.postgres-backup-local"],
+      "groupName": "postgres-backup-local"
+    }
   ]
 }
