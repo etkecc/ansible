@@ -167,7 +167,7 @@ ntfy_container_extra_arguments_custom: []
 # Example: ['--SOME_ARGUMENT']
 ntfy_process_extra_arguments: "{{ ntfy_process_extra_arguments_auto + ntfy_process_extra_arguments_custom }}"
 ntfy_process_extra_arguments_auto:
-  - serve'
+  - serve
 ntfy_process_extra_arguments_custom: []
 
 # Specifies the value of the `X-Content-Type-Options` header.
