@@ -95,11 +95,14 @@ hydrogen_container_labels_traefik_priority: 0
 hydrogen_container_labels_traefik_entrypoints: web-secure
 hydrogen_container_labels_traefik_tls: "{{ hydrogen_container_labels_traefik_entrypoints != 'web' }}"
 hydrogen_container_labels_traefik_tls_certResolver: default  # noqa var-naming
+hydrogen_container_labels_traefik_middleware_basic_auth_enabled: false
+# See: https://doc.traefik.io/traefik/reference/routing-configuration/http/middlewares/basicauth/
+hydrogen_container_labels_traefik_middleware_basic_auth_users: ""
 
 # Controls whether a compression middleware will be injected into the middlewares list.
 # This compression middleware is supposed to be defined elsewhere (using labels or a File provider, etc.) and is merely referenced by this router.
-hydrogen_container_labels_traefik_compression_middleware_enabled: false
-hydrogen_container_labels_traefik_compression_middleware_name: ""
+hydrogen_container_labels_traefik_middleware_compression_enabled: false
+hydrogen_container_labels_traefik_middleware_compression_name: ""
 
 # Controls which additional headers to attach to all HTTP requests.
 # To add your own custom request headers, use `hydrogen_container_labels_traefik_additional_request_headers_custom`

@@ -16,8 +16,8 @@
     # If not, we let `postgres_backup_container_image_to_use` remain default (using the latest Postgres version).
     - name: Use detected Postgres version, if detected
       ansible.builtin.set_fact:
-        postgres_backup_container_image_to_use: "{{ postgres_backup_detected_version_corresponding_docker_image }}"
-      when: postgres_backup_detected_version_corresponding_docker_image | default('') != ''
+        postgres_backup_container_image_to_use: "{{ lookup('ansible.builtin.vars', 'postgres_backup_container_image_v' ~ postgres_detected_version_number) }}"
+      when: postgres_detected_existing | bool
 
 - name: Ensure postgres-backup-local paths exist
   ansible.builtin.file:

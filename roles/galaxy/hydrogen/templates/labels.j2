@@ -1,6 +1,6 @@
 {#
 SPDX-FileCopyrightText: 2023 Slavi Pantaleev
-SPDX-FileCopyrightText: 2025 Suguru Hirahara
+SPDX-FileCopyrightText: 2025, 2026 Suguru Hirahara
 
 SPDX-License-Identifier: AGPL-3.0-or-later
 #}
@@ -13,6 +13,15 @@ traefik.docker.network={{ hydrogen_container_labels_traefik_docker_network }}
 {% endif %}
 
 {% set middlewares = [] %}
+
+{% if hydrogen_container_labels_traefik_middleware_basic_auth_enabled %}
+{% set middlewares = middlewares + [hydrogen_identifier + '-basic-auth'] %}
+traefik.http.middlewares.{{ hydrogen_identifier }}-basic-auth.basicauth.users={{ hydrogen_container_labels_traefik_middleware_basic_auth_users }}
+{% endif %}
+
+{% if hydrogen_container_labels_traefik_middleware_compression_enabled %}
+{% set middlewares = middlewares + [hydrogen_container_labels_traefik_middleware_compression_name] %}
+{% endif %}
 
 {% if hydrogen_container_labels_traefik_path_prefix != '/' %}
 traefik.http.middlewares.{{ hydrogen_identifier }}-slashless-redirect.redirectregex.regex=^(https?://[^/]+{{ hydrogen_container_labels_traefik_path_prefix | regex_escape }})$

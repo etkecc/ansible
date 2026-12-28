@@ -14,6 +14,15 @@ traefik.docker.network={{ cinny_container_labels_traefik_docker_network }}
 
 {% set middlewares = [] %}
 
+{% if cinny_container_labels_traefik_middleware_basic_auth_enabled %}
+{% set middlewares = middlewares + [cinny_identifier + '-basic-auth'] %}
+traefik.http.middlewares.{{ cinny_identifier }}-basic-auth.basicauth.users={{ cinny_container_labels_traefik_middleware_basic_auth_users }}
+{% endif %}
+
+{% if cinny_container_labels_traefik_middleware_compression_enabled %}
+{% set middlewares = middlewares + [cinny_container_labels_traefik_middleware_compression_name] %}
+{% endif %}
+
 {% if cinny_container_labels_traefik_path_prefix != '/' %}
 traefik.http.middlewares.{{ cinny_identifier }}-slashless-redirect.redirectregex.regex=^(https?://[^/]+{{ cinny_container_labels_traefik_path_prefix | regex_escape }})$
 traefik.http.middlewares.{{ cinny_identifier }}-slashless-redirect.redirectregex.replacement=${1}/

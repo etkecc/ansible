@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there is one testing scenario available.
+Currently these testing scenarios are available:
 
 ### `default`
 
@@ -57,6 +57,10 @@ A backup role is only proven by a backup that actually holds something, so the s
 - a non-empty dump landed in the configured backup path
 - that dump holds the seeded table and its row
 - the configured retention settings reached the container
+
+### `upgrade`
+
+Runs the checks of the `default` scenario with Postgres v18, upgrades Postgres to v19, re-runs the installation, then runs the checks again.
 
 ## Running
 

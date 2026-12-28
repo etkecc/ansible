@@ -242,6 +242,8 @@ Running the command migrates all databases, users, etc. on the Postgres server.
 
 **Running the command backs up the old Postgres data directory** automatically. When being backing up, the directory is by default renamed to `/postgres/data-auto-upgrade-backup` (or how you/your playbook specifies the path, e.g. `/mash/postgres/data-auto-upgrade-backup`). The auto-upgrade-backup directory stays around forever, until you **manually decide to delete it**.
 
+**Services which depend on the Postgres version** (like [Postgres Backup](https://github.com/mother-of-all-self-hosting/ansible-role-postgres-backup) and [BorgBackup](https://github.com/mother-of-all-self-hosting/ansible-role-backup_borg)) may need to be updated after the upgrade. To do that, run the [installation command](#installing) of your playbook again.
+
 There are several options which can be set to the command. See below for details.
 
 #### Flag: `postgres_auto_upgrade_backup_data_path`
@@ -260,15 +262,15 @@ To save disk space in `/tmp`, the dump file is gzipped on the fly at the expense
 
 PostgreSQL can be [tuned](https://wiki.postgresql.org/wiki/Tuning_Your_PostgreSQL_Server) to make it run faster. This is done by passing extra arguments to the Postgres process.
 
-This role **already does some tuning by default**, which matches the [tuning logic](https://github.com/le0pard/pgtune/blob/master/src/features/configuration/configurationSlice.js) done by websites like <https://pgtune.leopard.in.ua/>. You can manually influence some of the tuning variables. These parameters (variables) are injected via the `postgres_postgres_process_extra_arguments_auto` variable.
+This role **already does some tuning by default**, which matches the [tuning logic](https://github.com/le0pard/pgtune/blob/master/src/features/configuration/configurationSlice.js) done by websites like <https://pgtune.leopard.in.ua/>. You can manually influence some of the tuning variables. These parameters (variables) are injected via the `postgres_process_extra_arguments_default` variable.
 
 Most users should be fine with the automatically-done tuning. However, you may wish to:
 
-- **adjust the automatically-determined tuning parameters manually**: change the values for the tuning variables defined in the Postgres role's [default configuration file](../defaults/main.yml) (see `postgres_max_connections`, `postgres_data_storage` etc). These variables are ultimately passed to Postgres via a `postgres_postgres_process_extra_arguments_auto` variable
+- **adjust the automatically-determined tuning parameters manually**: change the values for the tuning variables defined in the Postgres role's [default configuration file](../defaults/main.yml) (see `postgres_max_connections`, `postgres_data_storage` etc). These variables are ultimately passed to Postgres via a `postgres_process_extra_arguments_default` variable
 
-- **turn automatically-performed tuning off**: override it like this: `postgres_postgres_process_extra_arguments_auto: []`
+- **turn automatically-performed tuning off**: override it like this: `postgres_process_extra_arguments_default: []`
 
-- **add additional tuning parameters**: define your additional Postgres configuration parameters in `postgres_postgres_process_extra_arguments_custom`. See `postgres_postgres_process_extra_arguments_auto` defined in the Postgres role's [default configuration file](../defaults/main.yml) for inspiration
+- **add additional tuning parameters**: define your additional Postgres configuration parameters in `postgres_process_extra_arguments_custom`. See `postgres_process_extra_arguments_default` defined in the Postgres role's [default configuration file](../defaults/main.yml) for inspiration
 
 ## Troubleshooting
 

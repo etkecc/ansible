@@ -19,14 +19,31 @@
         enabled: false
         daemon_reload: true
 
-    - name: Ensure postgres-backup-local paths do not exist
+    - name: Ensure postgres-backup-local systemd service does not exist
       ansible.builtin.file:
-        path: "{{ item }}"
+        path: "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_backup_identifier }}.service"
+        state: absent
+
+    - name: Ensure postgres-backup-local support files do not exist
+      ansible.builtin.file:
+        path: "{{ postgres_backup_base_path }}/{{ item }}"
         state: absent
       with_items:
-        - "{{ postgres_backup_base_path }}"
-        # We intentionally don't delete `postgres_backup_data_path` here
-        - "{{ devture_systemd_docker_base_systemd_path }}/{{ postgres_backup_identifier }}.service"
+        - env
+
+    - name: Ensure postgres-backup-local local data path does not exist if empty
+      ansible.builtin.command:
+        cmd: "rmdir {{ postgres_backup_data_path }}"
+      register: postgres_backup_data_path_deletion_result
+      changed_when: postgres_backup_data_path_deletion_result.rc == 0
+      failed_when: false
+
+    - name: Ensure postgres-backup-local base path does not exist if empty
+      ansible.builtin.command:
+        cmd: "rmdir {{ postgres_backup_base_path }}"
+      register: postgres_backup_base_path_deletion_result
+      changed_when: postgres_backup_base_path_deletion_result.rc == 0
+      failed_when: false
 
     - name: Ensure postgres-backup-local container network does not exist
       when: postgres_backup_container_network_deletion_enabled and postgres_backup_container_network != 'host'

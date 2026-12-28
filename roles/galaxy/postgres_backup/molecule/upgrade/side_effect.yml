@@ -1,0 +1,79 @@
+# SPDX-FileCopyrightText: 2026 spatterlight
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Verify postgres-backup-local with Postgres v18
+  ansible.builtin.import_playbook: ../default/verify.yml
+
+# The verifier expects a single dump, which has to be made after the upgrade.
+- name: Remove the dumps of Postgres v18
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Ensure the dumps of Postgres v18 are removed
+      ansible.builtin.file:
+        path: "{{ postgres_backup_data_path }}/last"
+        state: absent
+
+# The Postgres role only upgrades when run with the `upgrade-postgres` tag alone, so this runs a separate
+# playbook, the way users do.
+- name: Upgrade Postgres from v18 to v19
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run the upgrade playbook with the upgrade-postgres tag
+      ansible.builtin.command:
+        cmd: >-
+          ansible-playbook
+          --inventory={{ lookup('env', 'MOLECULE_INVENTORY_FILE') | quote }}
+          --tags=upgrade-postgres
+          {{ (playbook_dir ~ '/upgrade.yml') | quote }}
+      register: postgres_backup_upgrade_playbook_result
+      changed_when: true
+      failed_when: false
+
+    - name: Show the upgrade playbook output
+      ansible.builtin.debug:
+        var: postgres_backup_upgrade_playbook_result.stdout_lines
+
+    - name: Fail if the upgrade playbook failed
+      ansible.builtin.fail:
+        msg: "The upgrade playbook failed (rc {{ postgres_backup_upgrade_playbook_result.rc }}): {{ postgres_backup_upgrade_playbook_result.stderr }}"
+      when: postgres_backup_upgrade_playbook_result.rc != 0
+
+- name: Re-run the installation
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Run the converge playbook
+      ansible.builtin.command:
+        cmd: >-
+          ansible-playbook
+          --inventory={{ lookup('env', 'MOLECULE_INVENTORY_FILE') | quote }}
+          --skip-tags=molecule-notest,notest
+          {{ (playbook_dir ~ '/../default/converge.yml') | quote }}
+      register: postgres_backup_reinstall_playbook_result
+      changed_when: true
+      failed_when: false
+
+    - name: Show the converge playbook output
+      ansible.builtin.debug:
+        var: postgres_backup_reinstall_playbook_result.stdout_lines
+
+    - name: Fail if the converge playbook failed
+      ansible.builtin.fail:
+        msg: "The converge playbook failed (rc {{ postgres_backup_reinstall_playbook_result.rc }}): {{ postgres_backup_reinstall_playbook_result.stderr }}"
+      when: postgres_backup_reinstall_playbook_result.rc != 0
+
+- name: Restart postgres-backup-local
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Ensure postgres-backup-local systemd service is restarted
+      ansible.builtin.systemd_service:
+        name: postgres-backup.service
+        state: restarted
+        daemon_reload: true

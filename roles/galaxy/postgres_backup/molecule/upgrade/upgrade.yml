@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 spatterlight
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+# Run by side_effect.yml with `--tags=upgrade-postgres`.
+- name: Upgrade Postgres from v18 to v19
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    postgres_allowed_versions_custom: [18, 19]
+  tasks:
+    - name: Include roles for the upgrade
+      tags: [always]
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+        - ansible-role-postgres
+      loop_control:
+        loop_var: role_name

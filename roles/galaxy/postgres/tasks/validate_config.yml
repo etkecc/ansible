@@ -42,3 +42,15 @@
   ansible.builtin.fail:
     msg: "The maximum `postgres_connection_password` length is 99 characters"
   when: "postgres_connection_password | length > 99"
+
+- name: Fail if no Postgres version is allowed by both postgres_allowed_versions_auto and postgres_allowed_versions_custom
+  ansible.builtin.fail:
+    msg: >-
+      `postgres_allowed_versions_custom` ({{ postgres_allowed_versions_custom | to_json }}) contains none of the versions
+      which your setup is restricted to by `postgres_allowed_versions_auto` ({{ postgres_allowed_versions_auto | to_json }}).
+      Versions need to be specified as numbers (e.g. `[17, 18]`).
+      To ignore the restrictions of your setup, set `postgres_allowed_versions` instead.
+  when:
+    - postgres_allowed_versions_auto | length > 0
+    - postgres_allowed_versions_custom | length > 0
+    - postgres_allowed_versions | length == 0

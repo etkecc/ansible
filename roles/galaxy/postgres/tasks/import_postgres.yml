@@ -158,6 +158,10 @@
       {% if postgres_import_schemas_to_ignore | length > 0 %}
       grep -vE '{{ postgres_import_schemas_ignore_regex }}' |
       {% endif %}
+      sed -e 's/^CREATE SCHEMA public;$/CREATE SCHEMA IF NOT EXISTS public;/'
+      {% if postgres_detected_version_number | int < 17 %}
+      -e '/^SET transaction_timeout = 0;$/d'
+      {% endif %} |
       psql -b -v ON_ERROR_STOP=1 -h 127.0.0.1 --dbname={{ postgres_default_import_database }}"
       < {{ server_path_postgres_dump | quote }}
   tags:

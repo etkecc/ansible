@@ -39,6 +39,9 @@
 
 - block:
     - when: postgres_enabled | bool
+      ansible.builtin.include_tasks: "{{ role_path }}/tasks/validate_config.yml"
+
+    - when: postgres_enabled | bool
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/upgrade_postgres.yml"
   tags:
     - molecule-notest
