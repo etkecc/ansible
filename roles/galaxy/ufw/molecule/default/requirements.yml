@@ -1,5 +1,2 @@
 ---
-
-collections:
-  - name: community.general
-    version: 14.1.0
+roles: []
