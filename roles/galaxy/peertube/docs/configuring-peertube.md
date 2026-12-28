@@ -116,7 +116,6 @@ To enable the Redis database for PeerTube, add the following configuration to yo
 ```yaml
 peertube_redis_hostname: YOUR_REDIS_SERVER_HOSTNAME_HERE
 peertube_redis_port: 6379
-peertube_redis_username: YOUR_REDIS_SERVER_USERNAME_HERE
 peertube_redis_password: YOUR_REDIS_SERVER_PASSWORD_HERE
 ```
 
