@@ -59,6 +59,8 @@
       loop:
         - "{{ radicale_base_path }}/env"
         - "{{ radicale_base_path }}/labels"
+        - "{{ radicale_config_path }}/config"
+        - "{{ radicale_config_path }}/htpasswd"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ radicale_identifier }}.service"
 
 - name: Determine whether Radicale container is stale
