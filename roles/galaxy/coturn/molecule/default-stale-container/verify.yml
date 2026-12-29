@@ -124,3 +124,24 @@
 
 - name: Run the default scenario's coturn verification after the restart
   ansible.builtin.import_playbook: ../default/verify.yml
+
+- name: Verify the coturn reload timer is removed when turning it off and when uninstalling
+  hosts: all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Include the roles the role depends on
+      ansible.builtin.include_role:
+        name: "{{ role_name }}"
+        public: true
+      loop:
+        - com.devture.ansible.role.playbook_help
+        - com.devture.ansible.role.systemd_docker_base
+      loop_control:
+        loop_var: role_name
+
+    - name: Verify the coturn reload timer is removed
+      ansible.builtin.include_tasks: tasks/verify_timer_removal.yml
+      loop: [true, false]
+      loop_control:
+        loop_var: coturn_remains_enabled

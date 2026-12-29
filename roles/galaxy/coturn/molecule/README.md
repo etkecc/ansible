@@ -51,7 +51,7 @@ Tests a standard coturn installation. Beyond checking that the systemd service c
 
 ### `default-stale-container`
 
-Tests that coturn is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
+Tests that coturn is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway). At the end, it checks that turning TLS off and uninstalling coturn both stop and remove the reload timer.
 
 ## Running
 

@@ -169,15 +169,9 @@
     - timer
   register: coturn_reload_systemd_service_result
 
-# A similar task exists in `uninstall.yml`
 - name: Ensure reloading systemd units uninstalled, if unnecessary
-  ansible.builtin.file:
-    path: "{{ devture_systemd_docker_base_systemd_path }}/{{ coturn_identifier }}-reload.{{ item }}"
-    state: absent
   when: "not coturn_tls_enabled | bool"
-  with_items:
-    - service
-    - timer
+  ansible.builtin.include_tasks: "{{ role_path }}/tasks/uninstall_reload.yml"
 
 - name: Determine whether coturn container is stale
   ansible.builtin.include_tasks: "{{ role_path }}/tasks/util/determine_container_staleness.yml"

@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 spatterlight
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+---
+- name: Run the role with TLS enabled
+  ansible.builtin.include_role:
+    name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+  vars:
+    coturn_tls_enabled: true
+    coturn_tls_cert_path: /certificate.crt
+    coturn_tls_key_path: /privatekey.key
+
+- name: Ensure the coturn reload timer is started
+  ansible.builtin.systemd_service:
+    name: coturn-reload.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+
+- name: Run the role again without TLS, with coturn {{ 'enabled' if coturn_remains_enabled else 'disabled' }}
+  ansible.builtin.include_role:
+    name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') | basename }}"
+  vars:
+    coturn_enabled: "{{ coturn_remains_enabled }}"
+
+- name: Read the state of the coturn reload timer
+  ansible.builtin.command:
+    argv:
+      - systemctl
+      - show
+      - --property=ActiveState
+      - --value
+      - coturn-reload.timer
+  register: coturn_reload_timer_state
+  changed_when: false
+
+- name: Look for files of the coturn reload timer
+  ansible.builtin.stat:
+    path: "/etc/systemd/system/{{ item }}"
+  register: coturn_reload_timer_files
+  loop:
+    - coturn-reload.service
+    - coturn-reload.timer
+    - timers.target.wants/coturn-reload.timer
+
+- name: Assert the coturn reload timer is stopped and removed
+  ansible.builtin.assert:
+    that:
+      - coturn_reload_timer_state.stdout == 'inactive'
+      - coturn_reload_timer_files.results | map(attribute='stat.exists') | select | list | length == 0
+    fail_msg: >-
+      coturn-reload.timer is {{ coturn_reload_timer_state.stdout }}, and these files exist:
+      {{ coturn_reload_timer_files.results | selectattr('stat.exists') | map(attribute='item') | join(', ') }}
+    success_msg: "coturn-reload.timer is stopped, and its files are gone"
