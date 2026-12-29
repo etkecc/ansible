@@ -27,10 +27,10 @@
     # here rather than read back out of the inventory, so that a verify run
     # compares the running container against something stated, not against
     # whatever the scenario happens to say at the time.
-    ddclient_expected_uid: 1717
-    ddclient_expected_gid: 1717
-    ddclient_expected_timezone: Asia/Tokyo
-    ddclient_expected_timezone_abbreviation: JST
+    ddclient_verify_uid: 1717
+    ddclient_verify_gid: 1717
+    ddclient_verify_timezone: Asia/Tokyo
+    ddclient_verify_timezone_abbreviation: JST
 
     ddclient_verify_units:
       - ddclient.service
@@ -156,9 +156,9 @@
         - name: Assert that the role's uid and gid reached the container
           ansible.builtin.assert:
             that:
-              - ddclient_container.Config.User == (ddclient_expected_uid | string) ~ ':' ~ (ddclient_expected_gid | string)
-              - ('PUID=' ~ ddclient_expected_uid) in ddclient_container.Config.Env
-              - ('PGID=' ~ ddclient_expected_gid) in ddclient_container.Config.Env
+              - ddclient_container.Config.User == (ddclient_verify_uid | string) ~ ':' ~ (ddclient_verify_gid | string)
+              - ('PUID=' ~ ddclient_verify_uid) in ddclient_container.Config.Env
+              - ('PGID=' ~ ddclient_verify_gid) in ddclient_container.Config.Env
             fail_msg: >-
               The container runs as {{ ddclient_container.Config.User }}
               with {{ ddclient_container.Config.Env | select('match', 'P[UG]ID=') | list }}
@@ -167,9 +167,9 @@
         - name: Assert that the role's timezone reached the container environment
           ansible.builtin.assert:
             that:
-              - ('TZ=' ~ ddclient_expected_timezone) in ddclient_container.Config.Env
-            fail_msg: "templates/env.j2 did not put TZ={{ ddclient_expected_timezone }} on the container"
-            success_msg: "The container environment carries TZ={{ ddclient_expected_timezone }}"
+              - ('TZ=' ~ ddclient_verify_timezone) in ddclient_container.Config.Env
+            fail_msg: "templates/env.j2 did not put TZ={{ ddclient_verify_timezone }} on the container"
+            success_msg: "The container environment carries TZ={{ ddclient_verify_timezone }}"
 
         - name: Assert that the container image is the pinned version
           ansible.builtin.assert:
@@ -225,13 +225,13 @@
         - name: Assert that the ddclient process runs in the role's timezone, as the root user
           ansible.builtin.assert:
             that:
-              - ddclient_process_identity.stdout_lines[0] == ddclient_expected_timezone_abbreviation
-              - ddclient_process_identity.stdout_lines[1] == ddclient_expected_uid | string
-              - ddclient_process_identity.stdout_lines[2] == ddclient_expected_gid | string
+              - ddclient_process_identity.stdout_lines[0] == ddclient_verify_timezone_abbreviation
+              - ddclient_process_identity.stdout_lines[1] == ddclient_verify_uid | string
+              - ddclient_process_identity.stdout_lines[2] == ddclient_verify_gid | string
             fail_msg: >-
               The container reports zone/uid/gid {{ ddclient_process_identity.stdout_lines }},
-              expected [{{ ddclient_expected_timezone_abbreviation }},
-              {{ ddclient_expected_uid }}, {{ ddclient_expected_gid }}]
+              expected [{{ ddclient_verify_timezone_abbreviation }},
+              {{ ddclient_verify_uid }}, {{ ddclient_verify_gid }}]
             success_msg: >-
               The ddclient process runs in {{ ddclient_process_identity.stdout_lines[0] }}
               as {{ ddclient_process_identity.stdout_lines[1] }}:{{ ddclient_process_identity.stdout_lines[2] }}

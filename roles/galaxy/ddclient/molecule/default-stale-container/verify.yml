@@ -125,5 +125,5 @@
 - name: Run the default scenario's ddclient verification after the restart
   ansible.builtin.import_playbook: ../default/verify.yml
   vars:
-    ddclient_expected_timezone: Europe/Sofia
-    ddclient_expected_timezone_abbreviation: EET
+    ddclient_verify_timezone: Europe/Sofia
+    ddclient_verify_timezone_abbreviation: EET
