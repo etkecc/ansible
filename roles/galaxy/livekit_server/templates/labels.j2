@@ -94,7 +94,7 @@ traefik.http.middlewares.{{ livekit_server_identifier }}-metrics-basic-auth.basi
 {% endif %}
 
 {% set metrics_middlewares = metrics_middlewares + [livekit_server_identifier + '-metrics-replacepath'] %}
-traefik.http.middlewares.{{ livekit_server_identifier }}-metrics-replacepath.replacepath.path={{ livekit_server_metrics_proxying_path_prefix }}
+traefik.http.middlewares.{{ livekit_server_identifier }}-metrics-replacepath.replacepath.path=/metrics
 
 traefik.http.routers.{{ livekit_server_identifier }}-metrics.rule={{ livekit_server_container_labels_public_metrics_traefik_rule }}
 

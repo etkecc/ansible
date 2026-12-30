@@ -59,6 +59,8 @@
       loop:
         - "{{ hydrogen_base_path }}/env"
         - "{{ hydrogen_base_path }}/labels"
+        - "{{ hydrogen_config_path }}/nginx.conf"
+        - "{{ hydrogen_config_path }}/config.json"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ hydrogen_identifier }}.service"
 
 - name: Determine whether Hydrogen container is stale

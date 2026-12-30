@@ -59,6 +59,7 @@
       loop:
         - "{{ livekit_server_base_path }}/env"
         - "{{ livekit_server_base_path }}/labels"
+        - "{{ livekit_server_config_path }}/config.yaml"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ livekit_server_identifier }}.service"
 
 - name: Determine whether LiveKit Server container is stale
