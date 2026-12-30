@@ -68,6 +68,8 @@
         - "{{ grafana_config_path }}/provisioning/alerting/notification_policies.yaml"
         - "{{ grafana_config_path }}/provisioning/alerting/notification_template_groups.yaml"
         - "{{ grafana_config_path }}/provisioning/plugins/default.yaml"
+        - "{{ grafana_config_path }}/provisioning/dashboards"
+        - "{{ grafana_config_path }}/provisioning/alerting"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ grafana_identifier }}.service"
 
 - name: Determine whether Grafana container is stale
