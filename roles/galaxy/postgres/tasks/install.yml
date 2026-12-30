@@ -19,7 +19,7 @@
   block:
     - name: Abort if on an unsupported Postgres version
       ansible.builtin.fail:
-        msg: "You're on Postgres {{ postgres_detected_version }}, which is no longer supported. To upgrade, see docs/maintenance-postgres.md"
+        msg: "You're on Postgres {{ postgres_detected_version_string }}, which is no longer supported. To upgrade, see docs/configuring-postgres.md"
       when: "postgres_detected_version_number == 9"
 
     - name: Inject warning if detected Postgres version number not eligible
@@ -66,14 +66,25 @@
         postgres_container_image_to_use: "{{ postgres_detected_version_corresponding_container_image }}"
 
 # Even if we don't run the internal server, we still need this for running the CLI
-- name: Ensure Postgres container image is pulled
+- name: Ensure Postgres container image is pulled via community.docker.docker_image_pull
+  when: devture_systemd_docker_base_container_image_pull_method == 'ansible-module'
   community.docker.docker_image_pull:
     name: "{{ postgres_container_image_to_use }}"
     pull: always
-  register: postgres_container_image_pull_result
+  register: postgres_container_image_pull_result_ansible_module
   retries: "{{ devture_playbook_help_container_retries_count }}"
   delay: "{{ devture_playbook_help_container_retries_delay }}"
-  until: postgres_container_image_pull_result is not failed
+  until: postgres_container_image_pull_result_ansible_module is not failed
+
+- name: Ensure Postgres container image is pulled via ansible.builtin.command
+  when: devture_systemd_docker_base_container_image_pull_method == 'command'
+  ansible.builtin.command:
+    cmd: "{{ devture_systemd_docker_base_host_command_docker }} pull {{ postgres_container_image_to_use }}"
+  register: postgres_container_image_pull_result_command
+  retries: "{{ devture_playbook_help_container_retries_count }}"
+  delay: "{{ devture_playbook_help_container_retries_delay }}"
+  until: postgres_container_image_pull_result_command is not failed
+  changed_when: "'Downloaded newer image' in postgres_container_image_pull_result_command.stdout"
 
 # Owned by root: root runs the scripts in the bin path and reads the environment variables files.
 # Whoever owns the base path could rename the bin path (even a root-owned one) and put another in its place.
@@ -168,7 +179,8 @@
     postgres_restart_necessary: >-
       {{
         postgres_config_file_result.changed | default(false)
-        or postgres_container_image_pull_result.changed | default(false)
+        or postgres_container_image_pull_result_ansible_module.changed | default(false)
+        or postgres_container_image_pull_result_command.changed | default(false)
         or postgres_network_creation_result_ansible_module.changed | default(false)
         or postgres_network_creation_result_command.changed | default(false)
         or postgres_systemd_service_result.changed | default(false)
