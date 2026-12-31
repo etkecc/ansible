@@ -77,7 +77,7 @@
 * Traefik Certs Dumper: v2.11.4
 * Traefik Proxy Protocol: 1
 * Twitter Bridge: v0.2612.0
-* Uptime Kuma: 2.5.13
+* Uptime Kuma: 2.5.14
 * Valkey: 9.2.2
 * Vaultwarden: 1.38.0
 * Wg Easy: 15.5.0
