@@ -27,7 +27,7 @@
     - { "old": "prometheus_postgres_exporter_docker_image_force_pull", "new": "prometheus_postgres_exporter_container_image_force_pull" }
     - "old": "prometheus_postgres_exporter_environment_variables_extension"
       "new": "prometheus_postgres_exporter_environment_variables_additional_variables"
-    - { "old": "prometheus_postgres_exporter_database_ssl", "new": "prometheus_postgres_exporter_database_sslmode" }
+    - { "old": "prometheus_postgres_exporter_database_ssl", "new": "prometheus_postgres_exporter_database_sslmode (e.g. disable or require)" }
     - { "old": "prometheus_postgres_exporter_container_image_force_pull", "new": "<removed> (the new community.docker.docker_image_pull module handles this natively)" }
     - "old": "prometheus_postgres_exporter_env_variable_pg_exporter_auto_discover_databases"
       "new": "prometheus_postgres_exporter_auto_discover_databases_enabled"

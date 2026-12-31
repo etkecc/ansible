@@ -14,6 +14,10 @@ traefik.docker.network={{ sable_container_labels_traefik_docker_network }}
 
 {% set middlewares = [] %}
 
+{% if sable_container_labels_traefik_compression_middleware_enabled %}
+{% set middlewares = middlewares + [sable_container_labels_traefik_compression_middleware_name] %}
+{% endif %}
+
 {% if sable_container_labels_traefik_path_prefix != '/' %}
 traefik.http.middlewares.{{ sable_identifier }}-slashless-redirect.redirectregex.regex=^(https?://[^/]+{{ sable_container_labels_traefik_path_prefix | regex_escape }})$
 traefik.http.middlewares.{{ sable_identifier }}-slashless-redirect.redirectregex.replacement=${1}/
