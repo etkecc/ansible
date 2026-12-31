@@ -1,6 +1,6 @@
 * Alpine: edge
 * Authentication Service: 1.31.1
-* Baibot: v2026.12.28.0
+* Baibot: v2026.12.31.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
 * Cinny: v5.0.3
@@ -9,10 +9,10 @@
 * Discord Bridge: v0.7.8
 * Draupnir: v3.2.0
 * Element: v1.12.38
-* Etherpad: 3.4.0
+* Etherpad: 3.5.0
 * Exim Relay: 4.100.3-r0-2
 * Firezone: 0.7.36
-* Fluffychat: v2.12.0
+* Fluffychat: v2.12.1
 * Google Chat Bridge: v0.5.2
 * Google Messages Bridge: v0.2612.0
 * Google Voice Bridge: v0.2612.0
@@ -38,7 +38,7 @@
 * Meta Instagram Bridge: v0.2612.0
 * Meta Messenger Bridge: v0.2612.0
 * Miniflux: 2.3.7
-* Ntfy: v2.39.0
+* Ntfy: v2.41.0
 * Peertube: v9.0.1
 * Postgres Container Image V10: 10.23
 * Postgres Container Image V11: 11.22
