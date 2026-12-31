@@ -59,6 +59,7 @@
       loop:
         - "{{ prometheus_nginxlog_exporter_base_path }}/env"
         - "{{ prometheus_nginxlog_exporter_base_path }}/labels"
+        - "{{ prometheus_nginxlog_exporter_config_path }}/prometheus-nginxlog-exporter.yaml"
         - "{{ devture_systemd_docker_base_systemd_path }}/{{ prometheus_nginxlog_exporter_identifier }}.service"
 
 - name: Determine whether prometheus-nginxlog-exporter container is stale
