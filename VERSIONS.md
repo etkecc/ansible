@@ -1,6 +1,6 @@
 * Alpine: edge
 * Authentication Service: 1.31.1
-* Baibot: v2026.12.31.0
+* Baibot: v2027.01.01.0
 * Bluesky Bridge: v0.2510.0
 * Buscarron: v1.5.0
 * Cinny: v5.0.3
