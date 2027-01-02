@@ -10,7 +10,7 @@
 * Draupnir: v3.2.0
 * Element: v1.12.38
 * Etherpad: 3.5.0
-* Exim Relay: 4.100.3-r0-2
+* Exim Relay: 4.100.3-r0-3
 * Firezone: 0.7.36
 * Fluffychat: v2.12.1
 * Google Chat Bridge: v0.5.2
